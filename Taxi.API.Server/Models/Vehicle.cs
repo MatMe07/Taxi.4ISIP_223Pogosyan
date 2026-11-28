@@ -15,6 +15,8 @@ public partial class Vehicle
 
     public string Brand { get; set; }
 
+    public string Color { get; set; }
+
     public int ClassId { get; set; }
 
     public int Year { get; set; }

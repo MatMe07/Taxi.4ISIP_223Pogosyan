@@ -11,6 +11,7 @@ using System.Windows;
 using System.Windows.Media;
 using Taxi.Core.Models.DB;
 using Taxi.Core.Models.Map;
+using Taxi.Core.Models.Order;
 using Taxi.Core.SharedHub;
 using Taxi.src.Taxi.Map.Helpers;
 using Taxi.WPF.Models;
@@ -37,6 +38,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
         private RoutePoint _from;
         private RoutePoint _to;
         private RouteInfo _routeInfeFromTo;
+        private SendClientAcceptOrder _sendClientAcceptOrder;
         //private RouteData _routeData;
 
         public MapViewModel(GeocodeService _geocodeService, RoutingService _routingService, 
@@ -100,11 +102,14 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
             else
                 _to = point;
 
+            //if (!string.IsNullOrWhiteSpace(_from.Address) && !string.IsNullOrWhiteSpace(_to.Address))
+            //    _routeInfeFromTo = await GetRoutFromTo(_from, _to);
+
             var tariffs_ = await GetTariffDTOs();
 
             var messageData = new
             {
-                who,
+                //who,
                 Which = which,
                 Lat = point.Lat,
                 Lon = point.Lon,
@@ -177,6 +182,9 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
                 case "updateTariffs":
                     await UpdateTariff();
                     break;
+                case "getDriverRoute":
+                    await SendClientDriverRouteAsync();
+                    break;
             }
             //await UpdateRouteAsync();
         }
@@ -224,43 +232,48 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
             CallJsAsync("SetDefaultSet", dataMess);
         }
 
-        private async Task UpdateRouteAsync()
+        public async Task<RouteInfo> GetRoutFromTo(RoutePoint from, RoutePoint to)
         {
-            if (!RoutingService.IsValidPoint(_from) || !RoutingService.IsValidPoint(_to))
+            if (!RoutingService.IsValidPoint(from) || !RoutingService.IsValidPoint(to))
             {
                 await ShowNoticeAsync("Сначала выберите обе точки");
 
-                return;
+                return null;
             }
-            _routeInfeFromTo = new RouteInfo();
+            var routeInfeFromTo = new RouteInfo();
             switch (TypeRoute)
             {
                 case "Yandex":
                     {
-                        _routeInfeFromTo = await routingService.GetRouteAsync(_from, _to);
+                        routeInfeFromTo = await routingService.GetRouteAsync(from, to);
 
                         break;
                     }
                 case "Mapbox":
                     {
-                        _routeInfeFromTo = await routingService.GetRouteAsync(_from, _to, useMapbox: true);
+                        routeInfeFromTo = await routingService.GetRouteAsync(from, to, useMapbox: true);
                         break;
                     }
             }
+            return routeInfeFromTo;
+        }
+
+        private async Task UpdateRouteAsync()
+        {
+            _routeInfeFromTo = await GetRoutFromTo(_from, _to);
 
             var tariffs_ = await GetTariffDTOs();
-            var routeData = new 
+            var routeData = new
             {
-                _routeInfeFromTo.Coordinates,   
+                _routeInfeFromTo.Coordinates,
                 StartPoint = new[] { _from.Lat, _from.Lon },
-                EndPoint = new[] { _to.Lat, _to.Lon } ,
+                EndPoint = new[] { _to.Lat, _to.Lon },
                 tariffs = tariffs_.ToList(),
                 routeInfo = _routeInfeFromTo
             };
 
             CallJsAsync("showRoute", routeData);
             //Debug.WriteLine($"showRoute = {routeData}");
-
         }
 
         //public async Task UserCurrentPointAsync()
@@ -313,9 +326,22 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
             throw new NotImplementedException();
         }
 
-        public Task AcceptOrder()
+
+        public async Task SendClientDriverRouteAsync()
         {
-            throw new NotImplementedException();
+            
+            var routeInfoDrToClient = await GetRoutFromTo(_sendClientAcceptOrder.AddressDriver, _from);
+            //var message
+            CallJsAsync("showRouteMain", routeInfoDrToClient);
+
+        }
+        public async Task AcceptOrder(SendClientAcceptOrder sendClientAcceptOrder)
+        {
+            _sendClientAcceptOrder = sendClientAcceptOrder;
+            await Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                CallJsAsync("acceptOrder", sendClientAcceptOrder);
+            });
         }
     }
 

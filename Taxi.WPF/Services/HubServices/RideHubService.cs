@@ -5,6 +5,7 @@ using System.Collections.Specialized;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Taxi.Core.Models.Map;
 using Taxi.Core.SharedHub;
 using Taxi.WPF.Models;
 
@@ -40,9 +41,9 @@ namespace Taxi.WPF.Services.HubServices
             await _hubConnection.InvokeAsync("AddToGroup", $"order:{orderId}");
         }
 
-        public async Task takeOrder(int orderId)
+        public async Task takeOrder(int orderId, RoutePoint driverPoint)
         {
-            await _hubConnection.InvokeAsync("takeOrder", orderId);
+            await _hubConnection.InvokeAsync("takeOrder", orderId, driverPoint);
 
         }
 

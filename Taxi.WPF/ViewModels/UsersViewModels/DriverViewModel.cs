@@ -104,7 +104,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
                 case "takeOrder":
                     {
 
-                        await hubConnect.takeOrder(_request.OrderId);
+                        await hubConnect.takeOrder(_request.OrderId, _driverAddress);
                         break;
                     }
             }

@@ -268,6 +268,7 @@ public partial class TaxiBaseContext : DbContext
             entity.HasIndex(e => e.UserId, "UQ__driver_p__B9BE370E68802EA4").IsUnique();
 
             entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.CountPoezdok).HasColumnName("count_poezdok");
             entity.Property(e => e.DateNaima).HasColumnName("date_naima");
             entity.Property(e => e.ExperienceYears).HasColumnName("experience_years");
             entity.Property(e => e.IsActive).HasColumnName("is_active");
@@ -429,7 +430,7 @@ public partial class TaxiBaseContext : DbContext
         {
             entity.HasKey(e => e.Id).HasName("PK__poezdka__3213E83F28674D93");
 
-            entity.ToTable("poezdka");
+            entity.ToTable("poezdka", tb => tb.HasTrigger("trg_UpdateCountPoezdok"));
 
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.DriverEarning)
@@ -459,7 +460,7 @@ public partial class TaxiBaseContext : DbContext
         {
             entity.HasKey(e => e.Id).HasName("PK__poezdka___3213E83F00D026B3");
 
-            entity.ToTable("poezdka_rating");
+            entity.ToTable("poezdka_rating", tb => tb.HasTrigger("trg_UpdateRatingDriver"));
 
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Comment)
@@ -604,6 +605,9 @@ public partial class TaxiBaseContext : DbContext
                 .HasMaxLength(255)
                 .HasColumnName("brand");
             entity.Property(e => e.ClassId).HasColumnName("class_id");
+            entity.Property(e => e.Color)
+                .HasMaxLength(200)
+                .HasColumnName("color");
             entity.Property(e => e.GovNumber)
                 .IsRequired()
                 .HasMaxLength(255)

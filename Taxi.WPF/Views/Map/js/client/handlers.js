@@ -84,7 +84,7 @@ onHostMessage('SetDefaultSet', payload => {
 });
 
 onHostMessage('setPoint', async payload => {
-    await setPoint(payload.who, payload.which, payload.lat, payload.lon, payload.address);
+    await setPoint("client", payload.which, payload.lat, payload.lon, payload.address);
     SetAllTariff(payload.tariffs, payload.routeInfo);
 });
 
@@ -100,8 +100,8 @@ onHostMessage('updateTariff', payload => {
 onHostMessage('showRoute', async payload => {
     // await showRoute(payload.coordinates, payload.startPoint, payload.endPoint);
     await showRoute(payload.coordinates);
+    
     SetAllTariff(payload.tariffs, payload.routeInfo);
-     
 });
 
 onHostMessage('GoToWaitingDriver', payload => {
@@ -114,6 +114,24 @@ onHostMessage('setClientState', payload => {
     setClientState(nextState);
 });
 
-onHostMessage('acceptOrder', payload=>{
-    
+onHostMessage('showRouteMain', async payload =>{
+    driverAddressRoute = RouteInfo.fromJSON(payload)
+    await showRoute(driverAddressRoute.coordinates);
 });
+
+onHostMessage('acceptOrder', async payload => {
+    console.info(payload);
+
+    const addressDriver = Address.fromJSON(payload.addressDriver);
+
+    SendClientAcceptOrder = {
+        ...payload,
+        addressDriver,
+    };
+    CurrentOrder = payload.orderId;
+
+    await applyPoint(MarkerType.DRIVER_TO_CLIENT, addressDriver.coords);
+    setClientState(CLIENT_STATE.DRIVER_COMING);
+
+});
+

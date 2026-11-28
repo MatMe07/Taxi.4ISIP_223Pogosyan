@@ -29,6 +29,8 @@ public partial class DriverProfile
 
     public decimal Rating { get; set; }
 
+    public int CountPoezdok { get; set; }
+
     public virtual ICollection<DriverDocument> DriverDocuments { get; set; } = new List<DriverDocument>();
 
     public virtual ICollection<DriverPayout> DriverPayouts { get; set; } = new List<DriverPayout>();

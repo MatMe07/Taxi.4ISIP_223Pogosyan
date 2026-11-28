@@ -51,3 +51,6 @@ var placeholderSearch1 = null;
 var placeholderSearch2 = null;
 
 var CurrentOrder = null;
+
+let SendClientAcceptOrder = null;
+let driverAddressRoute = null;

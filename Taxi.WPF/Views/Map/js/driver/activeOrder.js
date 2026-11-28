@@ -86,8 +86,6 @@ function updateORderState(nextState){
 }
 
 function renderOfferCard(order) {
-    console.info("renderOffer");
-    console.info(order);
     driverElements.offerCard.querySelector('.offer-subtitle').textContent = `${toClientRoute.distanceMeters} · ${toClientRoute.durationMinutes}`;
     driverElements.offerCard.querySelector('.offer-price').textContent = `${order.request.paymentAmount} ₽`;
     driverElements.offerCard.querySelector('.user-rating').textContent = order.rating;

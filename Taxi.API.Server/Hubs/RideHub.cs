@@ -7,6 +7,8 @@ using Taxi.API.Server.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.EntityFrameworkCore.SqlServer.Query.Internal;
+using Taxi.Core.Models.Order;
+using Taxi.Core.Models.Map;
 
 namespace Taxi.API.Server.Hubs
 {
@@ -28,25 +30,17 @@ namespace Taxi.API.Server.Hubs
         {
             var userIdentifier = Context.UserIdentifier;
             var connectionId = Context.ConnectionId;
-            var isAuthenticated = Context.User?.Identity?.IsAuthenticated ?? false;
-
-            // 2. Все клеймы из токена/куки (поможет, если UserIdentifier оказался пустым)
-            var claims = Context.User?.Claims
-                .Select(c => $"{c.Type} = {c.Value}")
-                .ToList() ?? new List<string>();
 
             _logger.LogInformation(
-                "SignalR Connect | ConnectionId: {ConnectionId} | IsAuth: {IsAuth} | UserIdentifier: '{UserId}' | Claims: [{Claims}]",
+                "SignalR Connect | ConnectionId: {ConnectionId} | UserIdentifier: '{UserId}'",
                 connectionId,
-                isAuthenticated,
-                userIdentifier ?? "NULL",
-                string.Join(", ", claims)
+                userIdentifier ?? "NULL"
             );
 
             await base.OnConnectedAsync();
         }
 
-        public async Task takeOrder(int orderId)
+        public async Task takeOrder(int orderId, RoutePoint pointDriver)
         {
             var order = await _context.Orders.FirstOrDefaultAsync(o=>o.Id == orderId);
             if (order?.DriverId == null)
@@ -57,21 +51,32 @@ namespace Taxi.API.Server.Hubs
                     var groupName = $"order:{orderId}";
 
                     await AddToGroup(groupName);
-                    await SendClientAcceptOrder(orderId);
+                    await SendClientAcceptOrder(orderId, driverId, pointDriver);
                 }
             }
         }
 
-        public async Task SendClientAcceptOrder(int orderId)
+        public async Task SendClientAcceptOrder(int orderId, int driverId, RoutePoint pointDriver)
         {
             var groupName = $"order:{orderId}";
 
-            _cache.TryGetValue(groupName, out var request);
+            //_cache.TryGetValue(groupName, out GetDriverRequest request);
+            //var vehicleDriver = await  _context.Waybills.Include(v=>v.Vehicle).FirstOrDefaultAsync(w => w.DriverId == driverId);
+            var driver = await _context.DriverProfiles.Include(u=>u.User).Include(d=>d.Waybills).FirstOrDefaultAsync(d => d.Id == driverId) ;
+            var driverVehicle = driver.Waybills.First().Vehicle;
+            var dataMessage = new SendClientAcceptOrder
+            {
+                OrderId = orderId,
+                AddressDriver = pointDriver,
+                RatingDriver = driver.Rating,
+                DriverName = driver.User.FirstName,
+                DriverPoezdok = driver.CountPoezdok,
+                VehicleNumber = driverVehicle.GovNumber,
+                VehicleColor = driverVehicle.Color,
 
+            };
 
-
-
-            await Clients.OthersInGroup(groupName).AcceptOrder();
+            await Clients.OthersInGroup(groupName).AcceptOrder(dataMessage);
 
         }
 

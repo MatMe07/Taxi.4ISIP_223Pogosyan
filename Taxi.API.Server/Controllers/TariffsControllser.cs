@@ -19,7 +19,8 @@ namespace Taxi.API.Server.Controllers
         [HttpPost("GetAllCurrentTariffs")]
         public async Task<IActionResult> GetAllCurrentTariffsAsync(TariffRequest tariffRequest)
         {
-            return Ok( await _tariffService.GetAllCurrentTariffsAsync(tariffRequest.routeInfo, tariffRequest.IsRoute));
+            var tariffs = await _tariffService.GetAllCurrentTariffsAsync(tariffRequest.routeInfo, tariffRequest.IsRoute);
+            return Ok( tariffs);
         }
 
     }
