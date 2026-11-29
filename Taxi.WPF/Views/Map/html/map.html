@@ -461,7 +461,7 @@
                     </div>
                 </div>
                 <div class="boxBtn-confirm">
-                    <button class="btn-confirm" type="button">Готово</button>
+                    <button class="btn-confirm" id="btn-confirm-cancelOrder" type="button">Готово</button>
                 </div>
             </div>
         </section>
@@ -472,15 +472,10 @@
                     <div class="modal-header">
                         <h2 class="modal-title">Уверены, что хотите отменить заказ?</h2>
                     </div>
-
-                    <div class="payment-list">
-
-
-                    </div>
                 </div>
 
                 <div class="modal-footer footer-waiting">
-                    <button class="btn-primary-close" onclick="closeModalWaiting()">Отменить заказ</button>
+                    <button class="btn-primary-close" onclick="requestOrderCancel()">Отменить заказ</button>
                     <button class="btn-confirm" onclick="btnCloseModalWait()">Дождаться</button>
                 </div>
 
@@ -495,19 +490,13 @@
     <script>
 
         function successHandler(position) {
-            // console.log("Широта: ", position.coords.latitude);
-            // console.log("Долгота: ", position.coords.longitude);
-            // console.info(addressOtkudaCoord);
             if (addressOtkudaCoord == null) {
                 addressUser = { lat: position.coords.latitude, lon: position.coords.longitude };
-                // console.info(position);
                 postToHost({ type: 'destinationOtkudaCoord', address_coord: [position.coords.latitude, position.coords.longitude] });
 
-                // console.info("posUser: " + JSON.stringify(addressUser));
             }
             else {
                 addressUser = { lat: addressOtkudaCoord.lat, lon: addressOtkudaCoord.lon };
-                // console.info("posOtkuda: " + JSON.stringify(addressUser));
 
             }
 

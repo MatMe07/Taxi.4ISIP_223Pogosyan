@@ -13,3 +13,7 @@ function postToHost(message) {
         console.log('[-> C#]', JSON.stringify(message));
     }
 }
+
+window.addEventListener('beforeunload', function(event) {
+  event.preventDefault();
+});

@@ -22,7 +22,7 @@ initDriver();
 async function setPoint(address, which) {
     // if (driverBusy) return;
     await ymaps3.ready;
-
+    // console.info(address, which);
     let markerType = which === 'from' ? MarkerType.DRIVER : MarkerType.CLIENT_WAITING;
     
     await applyPoint(markerType, address.coords, IsDriverNotBusy);
@@ -32,8 +32,10 @@ function successHandler(position) {
     // console.log("Широта: ", position.coords.latitude);
     // console.log("Долгота: ", position.coords.longitude);
     // console.info(addressOtkudaCoord);
-    driverAddress = new Address(position.coords.latitude, position.coords.longitude, "driver address");
-    console.info(driverAddress);
+    driverAddress = new Address(55.947873, 37.297934, "driver address");
+    // driverAddress = new Address(position.coords.latitude, position.coords.longitude, "driver address");
+    // console.info("\n\ndriverAddress");
+    // console.info(driverAddress);
 
     postToHost({ type: 'driverAddressCoord', address_coord: [driverAddress.lat, driverAddress.lon] });
 
@@ -43,4 +45,5 @@ function errorHandler(error) {
     // console.log(error.message);
     driverAddress = new Address(55.755864, 37.617698, "KIP FIN")
 }
+
 

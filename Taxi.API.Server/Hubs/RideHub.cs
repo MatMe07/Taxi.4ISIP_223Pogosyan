@@ -1,14 +1,16 @@
-﻿using Microsoft.AspNetCore.SignalR;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
-using Taxi.API.Server.Models;
-using Taxi.Core.SharedHub;
-using Taxi.Core.Models.DB;
-using Taxi.API.Server.Services;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.Extensions.Caching.Memory;
 using Microsoft.EntityFrameworkCore.SqlServer.Query.Internal;
-using Taxi.Core.Models.Order;
+using Microsoft.Extensions.Caching.Memory;
+using System.Diagnostics;
+using System.Linq;
+using Taxi.API.Server.Models;
+using Taxi.API.Server.Services;
+using Taxi.Core.Models.DB;
 using Taxi.Core.Models.Map;
+using Taxi.Core.Models.Order;
+using Taxi.Core.SharedHub;
 
 namespace Taxi.API.Server.Hubs
 {
@@ -18,12 +20,15 @@ namespace Taxi.API.Server.Hubs
         private readonly TaxiBaseContext _context;
         private readonly ILogger<RideHub> _logger;
         private readonly IMemoryCache _cache;
+        private readonly OrderService _orderService;
 
-        public RideHub(TaxiBaseContext context, ILogger<RideHub> logger, IMemoryCache cache) 
+        public RideHub(TaxiBaseContext context, ILogger<RideHub> logger, IMemoryCache cache, OrderService orderService) 
         {
             _context = context;
             _logger = logger;
             _cache = cache;
+            _orderService = orderService;
+
         }
         
         public override async Task OnConnectedAsync()
@@ -45,16 +50,87 @@ namespace Taxi.API.Server.Hubs
             var order = await _context.Orders.FirstOrDefaultAsync(o=>o.Id == orderId);
             if (order?.DriverId == null)
             {
-                if (int.TryParse(Context.UserIdentifier, out int driverId))
+                if (int.TryParse(Context.UserIdentifier, out int userId))
                 {
-                    order.DriverId = driverId;
+                    var driver = await _context.Users.Include(d=>d.DriverProfile).FirstOrDefaultAsync(u => u.Id == userId);
+                    order.DriverId = driver.DriverProfile.Id;
+
                     var groupName = $"order:{orderId}";
 
                     await AddToGroup(groupName);
-                    await SendClientAcceptOrder(orderId, driverId, pointDriver);
+                    await SendClientAcceptOrder(orderId, order.DriverId ?? 0, pointDriver);
                 }
             }
         }
+
+        public async Task cancelOrderAsync(int orderID)
+        {
+            var groupname = $"order:{orderID}";
+            _logger.LogInformation(
+                "SignalR cancelOrderAsync | GroupName: {groupName} | UserIdentifier: '{UserId}' ",
+                groupname,
+                Context.UserIdentifier
+                );
+
+            var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == orderID);
+            if (order != null)
+            {
+                order.CancelledAt = DateTime.Now;
+                await _context.SaveChangesAsync();
+            }
+            var d = Groups;
+            await Clients.OthersInGroup(groupname).CancelOrder(orderID);
+            await RemoveFromGroup(groupname);
+            _cache.Remove(groupname);
+        }
+
+        
+
+        public async Task skipOrderAsync(int orderId, bool isSkipDriver)
+        {
+            var cacheKey = $"CancelingDrivers:{orderId}";
+            if (!int.TryParse(Context.UserIdentifier, out int skipedUserID))
+                return;
+            var skippedUser = await _context.Users.Include(d=>d.DriverProfile).FirstOrDefaultAsync(u => u.Id == skipedUserID);
+            if (skippedUser?.DriverProfile == null)
+                return;
+
+            if (!_cache.TryGetValue($"order:{orderId}", out GetDriverRequest? driverRequest) || driverRequest == null)
+                return;
+
+            var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == orderId);
+            if (order == null || order.DriverId != null || order.CancelledAt != null)
+                return;
+
+            if (driverRequest == null) return;
+            if (!_cache.TryGetValue(cacheKey, out List<int>? cancelingDrivers) || cancelingDrivers == null)
+            {
+                cancelingDrivers = [];
+            }
+            if (!cancelingDrivers.Contains(skippedUser.DriverProfile.Id))
+            {
+                cancelingDrivers.Add(skippedUser.DriverProfile.Id);
+                var ttl = TimeSpan.FromSeconds(driverRequest.orderRequest.RouteInfo.DurationSeconds) + TimeSpan.FromHours(1);
+
+                _cache.Set(cacheKey, cancelingDrivers, ttl);
+            }
+            var driverId = _orderService.GetFreeDriver(orderId);
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.DriverProfile.Id == driverId);
+            if (driverId == 0 || user == null) return;
+            Debug.WriteLine(user.Id);
+            if ( user.Id == skipedUserID)
+            {
+                if (isSkipDriver) return;
+                await Task.Delay(TimeSpan.FromSeconds(5));
+                var OrderInDB = await _context.Orders.FirstOrDefaultAsync(o=>o.Id == driverRequest.OrderId);
+                if (OrderInDB?.CancelledAt == null && OrderInDB?.DriverId == null)
+                    await Clients.User(user.Id.ToString()).NewOrder(driverRequest ?? new());
+
+                return;
+            }
+            await Clients.User(user.Id.ToString()).NewOrder(driverRequest ?? new());
+        }
+
 
         public async Task SendClientAcceptOrder(int orderId, int driverId, RoutePoint pointDriver)
         {
@@ -62,8 +138,8 @@ namespace Taxi.API.Server.Hubs
 
             //_cache.TryGetValue(groupName, out GetDriverRequest request);
             //var vehicleDriver = await  _context.Waybills.Include(v=>v.Vehicle).FirstOrDefaultAsync(w => w.DriverId == driverId);
-            var driver = await _context.DriverProfiles.Include(u=>u.User).Include(d=>d.Waybills).FirstOrDefaultAsync(d => d.Id == driverId) ;
-            var driverVehicle = driver.Waybills.First().Vehicle;
+            var driver = await _context.DriverProfiles.Include(w=>w.Waybills).ThenInclude(v=>v.Vehicle).FirstOrDefaultAsync(d => d.Id == driverId) ;
+            var driverVehicle = driver.Waybills.First()?.Vehicle;
             var dataMessage = new SendClientAcceptOrder
             {
                 OrderId = orderId,
@@ -73,6 +149,7 @@ namespace Taxi.API.Server.Hubs
                 DriverPoezdok = driver.CountPoezdok,
                 VehicleNumber = driverVehicle.GovNumber,
                 VehicleColor = driverVehicle.Color,
+                VehicleModel = driverVehicle.Model
 
             };
 
@@ -93,6 +170,10 @@ namespace Taxi.API.Server.Hubs
         }
 
 
+        //public async Task CancelOrder()
+        //{
+        //    //Clients.Group("").
+        //}
 
         public async Task GetDriver(int orderId)
         {
@@ -127,7 +208,7 @@ namespace Taxi.API.Server.Hubs
             //});
         }
 
-
+        
 
         public async Task AddToGroup(string groupName)
         {
@@ -142,7 +223,6 @@ namespace Taxi.API.Server.Hubs
         public async Task RemoveFromGroup(string groupName)
         {
             await Groups.RemoveFromGroupAsync(Context.ConnectionId, groupName);
-
         }
     }
 }

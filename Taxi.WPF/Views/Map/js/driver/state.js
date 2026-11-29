@@ -66,6 +66,7 @@ function setDriverState(nextState) {
 
     const isOffline = nextState === DRIVER_STATE.OFFLINE;
     const isWaiting = nextState === DRIVER_STATE.WAITING;
+    
 
     driverElements.lineBtn.classList.toggle('offline', isOffline);
     // if (driverIsAllowed){
@@ -79,7 +80,7 @@ function setDriverState(nextState) {
     driverElements.overlay.classList.toggle('offline', isOffline);
     // if (driverIsAllowed)
         driverElements.overlay.classList.toggle('online', !isOffline);
-    console.info(isOffline);
+    // console.info(isOffline);
     if (driverStatusOnline !== !isOffline){
         driverStatusOnline = !isOffline;
         postToHost({type:"driverToOnline", status:driverStatusOnline.toString()})
@@ -95,9 +96,19 @@ function setDriverState(nextState) {
     updateOrderStatusText(nextState);
     updateRouteForState(nextState);
 
-    if (isWaiting) {
+    if (nextState === DRIVER_STATE.OFFER) {
+            setupTimoutElement(OFFER_DELAY);
         // scheduleOffer();
+
     }
+}
+function holdingEndOnComplete(){
+    console.info("holdingEndOnComplete");
+            if (driverState === DRIVER_STATE.OFFLINE) {
+            setDriverState(DRIVER_STATE.WAITING);
+        } else if (driverState === DRIVER_STATE.WAITING) {
+            setDriverState(DRIVER_STATE.OFFLINE);
+        }
 }
 
 function initDriverState() {
@@ -113,13 +124,7 @@ function initDriverState() {
     //     driverElements.lineBtn.classList.add('hidden');
     //     console.info("msdfjsldkfjsldfk");
     // }
-    setupHold(driverElements.lineBtn, () => {
-        if (driverState === DRIVER_STATE.OFFLINE) {
-            setDriverState(DRIVER_STATE.WAITING);
-        } else if (driverState === DRIVER_STATE.WAITING) {
-            setDriverState(DRIVER_STATE.OFFLINE);
-        }
-    });
+    setupHold(driverElements.lineBtn, holdingEndOnComplete);
 
 
     window.addEventListener('pointerup', cancelAllHolds);

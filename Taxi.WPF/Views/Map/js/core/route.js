@@ -51,7 +51,7 @@ async function showRoute(coords) {
     const maxLat = Math.max(...lats);
     const lonPad = Math.max((maxLon - minLon) * 0.15, 0.01);
     const latPad = Math.max((maxLat - minLat) * 0.15, 0.002);
-    console.info(lonPad, latPad);
+    // console.info(lonPad, latPad);
     const zoomProiz = 1.5;
 
     lastBounds = [
@@ -70,7 +70,7 @@ async function showRoute(coords) {
     ]
 ]
     */
-    console.info(lastBounds);
+    // console.info(lastBounds);
     map.setLocation({
         bounds: lastBounds,
         duration: 600

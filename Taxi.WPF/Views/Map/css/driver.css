@@ -13,7 +13,7 @@ body {
 
 #driverColumn {
     position: absolute;
-    top: 25%;
+    top: 20%;
     left: 16px;
     z-index: 1000;
     display: flex;
@@ -30,6 +30,7 @@ body {
     box-shadow: 0 4px 20px var(--shadow-search-color);
     animation: driver-card-in 0.18s ease;
     top:50%;
+    color: var(--text-black-color);
 }
 
 @keyframes driver-card-in {
@@ -193,7 +194,7 @@ body {
     background-color: var(--components-buttons-action-bgColorHovered);
 }
 .btn-confirm.online::before {
-    background-color: #E8DEC8;
+    background-color: #E96458;
 }
 
 .btn-confirm.online {

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using System.Diagnostics;
 using Taxi.API.Server.Hubs;
 using Taxi.API.Server.Models;
 using Taxi.Core.Models.Order;
@@ -20,26 +21,32 @@ namespace Taxi.API.Server.Services
 
         public int GetFreeDriver(int orderId)
         {
+            var cacheKey = $"CancelingDrivers:{orderId}";
+
             //var driverIds =  _context.DriverProfiles.Where(dr=>dr.Orders.Select(o=>o.Poezdkas.Where(p=>p.FinishedAt != null)).Count() == 0).OrderBy(dr=>dr.Rating).Select(dr=>dr.Id).ToList();
             var driverIds = _context.DriverProfiles.Where(
                 dr => dr.IsActive 
                 && dr.Waybills.Any(w=>w.ReturnTime == null && w.StartedAt.AddHours(24)> DateTime.UtcNow)
                 && !dr.Orders.Any(o => o.Poezdkas.Any(p=>p.FinishedAt==null) || o.StatusId == 2 || o.StatusId == 3)
-            ).OrderByDescending(dr=>dr.Rating).Select(dr=>dr.Id);
+            ).OrderByDescending(dr=>dr.Rating).Select(dr=>dr.Id).ToList();
 
-            _cache.TryGetValue($"CancelingDrivers:{orderId}", out List<int> cancelingDrivers);
+            _cache.TryGetValue(cacheKey, out List<int>? cancelingDrivers);
 
-            var driverIdWithoutCanceling= driverIds.Union(cancelingDrivers ?? []);
+            var driverIdWithoutCanceling= driverIds.Except(cancelingDrivers ?? []);
+            foreach (var item in driverIdWithoutCanceling) Debug.WriteLine(item);
             if (driverIdWithoutCanceling.Any())
             {
                 return driverIdWithoutCanceling.First();
             }
-            if (driverIds.Any()) 
+            if (driverIds.Count != 0)
+            {
+
                 return driverIds.First();
+            }
             else return 0;
         }
 
-        public async Task SendDriversNewOrder(OrderRequest orderRequest, int orderId, string clientName, string paymentMethodName, decimal rating, string tariffName)
+        public  async Task SendDriversNewOrder(OrderRequest orderRequest, int orderId, string clientName, string paymentMethodName, decimal rating, string tariffName)
         {
             var driverRequest = new GetDriverRequest
             {
@@ -50,11 +57,12 @@ namespace Taxi.API.Server.Services
                 TariffName = tariffName,
                 orderRequest = orderRequest
             };
-            _cache.Set($"order:{orderId}", driverRequest);
+            var ttl = TimeSpan.FromSeconds(orderRequest.RouteInfo.DurationSeconds) + TimeSpan.FromHours(1);
+            _cache.Set($"order:{orderId}", driverRequest, ttl);
             int driverId = GetFreeDriver(orderId);
-            var userId = await _context.Users.FirstOrDefaultAsync(u=>u.DriverProfile.Id == driverId);
-
-            await _hubContext.Clients.User(userId.Id.ToString()).NewOrder(driverRequest);
+            var user = await _context.Users.FirstOrDefaultAsync(u=>u.DriverProfile.Id == driverId);
+            if (driverId == 0 || user == null) return;
+            await _hubContext.Clients.User(user.Id.ToString()).NewOrder(driverRequest);
             //await _hubContext.Groups.AddToGroupAsync()
         }
 
@@ -99,6 +107,8 @@ namespace Taxi.API.Server.Services
                 order.CancelledAt = DateTime.Now;
                 await _context.SaveChangesAsync();
             }
+            await _hubContext.Clients.Group($"order:{orderId}").CancelOrder(orderId);
+            //await _hubContext.Groups.RemoveFromGroupAsync();
         }
 
         public async Task TakeOrderAsync(int orderId, int driverId)

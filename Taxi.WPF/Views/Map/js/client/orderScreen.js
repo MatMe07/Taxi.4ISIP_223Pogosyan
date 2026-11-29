@@ -33,6 +33,8 @@ function init_OrderScreen() {
     clientElements.btnPaymentMethod.onclick = btnModelOpen;
     clientElements.btnConfirm.onclick = btnClickConfrim;
     clientElements.modalClose.onclick = closeModel;
+    clientElements.btnConfirmCancelOrder.onclick = btnConfirmCancelOrder    ;
+
 
     init_RBPaymentMethod();
 
@@ -58,7 +60,7 @@ function init_WaitingScreen() {
 
     clientElements.waitingSearchInput1.value = addressOtkuda;
     clientElements.waitingSearchInput2.value = addressKuda;
-    console.info([addressUser.lon, addressUser.lat]);
+    // console.info([addressUser.lon, addressUser.lat]);
     map.setLocation({
         center: [addressUser.lon, addressUser.lat],
         zoom: 19.00,

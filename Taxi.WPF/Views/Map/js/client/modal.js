@@ -3,13 +3,12 @@ class PaymentMethod{
         this.id = id; 
         this.name = name;
         this.pathIcon = pathIcon;
-
     }
 }
 function btnClickConfrim() {
-    console.info(addressOtkuda);
-    console.info(addressKuda);
-    console.info(selectTariff)
+    // console.info(addressOtkuda);
+    // console.info(addressKuda);
+    // console.info(selectTariff)
     if (addressKuda === null) {
         ShowSnackbar("Укажите, куда вы едете");
         clientElements.searchInput2.focus();
@@ -25,6 +24,24 @@ function btnClickConfrim() {
             "paymentAmount": selectTariff.price.toString()
         });
 }
+
+function resetOrderUiAfterCancel() {
+    stopWaitingAnimation();
+    clearOrderRouteAndMarkers();
+    resetTransientOrderData();
+}
+
+function leaveCanceledToOrder() {
+    resetOrderUiAfterCancel();
+    showTariffsSkeleton();
+    postToHost({ type: 'updateTariffs' });
+    setClientState(CLIENT_STATE.ORDER);
+}
+
+function btnConfirmCancelOrder() {
+    leaveCanceledToOrder();
+}
+
 
 function init_RBPaymentMethod() {
     const PaymentMethodListElement = clientElements.paymentList;
@@ -58,8 +75,8 @@ function UpdateRBPaymentMethod() {
     var innerHtml = ``;
     var ClassSelected = "";
     PaymentMethodList.forEach(element => {
-        console.info(element);
-        console.info(selectedPaymentMethod);
+        // console.info(element);
+        // console.info(selectedPaymentMethod);
         if (selectedPaymentMethod === element.id){
             // console.info(selectedPaymentMethod);
             ClassSelected = "selected";
@@ -90,7 +107,7 @@ function btnModelOpen() {
 
 function closeModel() {
     clientElements.modal.classList.remove("open");
-    console.info(selectedPaymentMethod);
+    // console.info(selectedPaymentMethod);
 }
 
 function ShowSnackbar(message) {
@@ -105,16 +122,31 @@ function btnModalWaitOpen(){
     clientElements.modalWait.classList.add("open");
 }
 
-function btnCloseModalWait() {
+function closeWaitingCancelModal() {
     clientElements.modalWait.classList.remove("open");
-    // console.info(selectedPaymentMethod);
 }
 
-function closeModalWaiting(){
-    setClientState(CLIENT_STATE.ORDER);
-    clientElements.modalWait.classList.remove("open");
-    clearAnim();
+function btnCloseModalWait() {
+    closeWaitingCancelModal();
+}
+
+function requestOrderCancel() {
+    const orderId = CurrentOrder?.toString();
+    closeWaitingCancelModal();
+    applyOrderCanceled();
+    if (orderId) {
+        postToHost({ type: 'cancelOrder', orderId });
+    }
+}
+
+function applyOrderCanceled(payload = {}) {
+    if (clientState === CLIENT_STATE.CANCELED && !CurrentOrder) return;
+    if (payload.orderId && CurrentOrder && String(payload.orderId) !== String(CurrentOrder)) return;
+
+    closeWaitingCancelModal();
+    resetOrderUiAfterCancel();
+    focusClientAfterCancel();
     showTariffsSkeleton();
-    postToHost({type:'cancelOrder', orderId: CurrentOrder.toString()});
-    postToHost({type:'updateTariffs'});
+    postToHost({ type: 'updateTariffs' });
+    setClientState(CLIENT_STATE.CANCELED);
 }

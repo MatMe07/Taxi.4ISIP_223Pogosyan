@@ -17,7 +17,6 @@ function setupHold(button, onComplete, duration = 1500) {
 
     const start = event => {
         if (!driverIsAllowed) {
-            console.info("msdfjsldkfjsldfk");
             ShowSnackbar(messageIsAllowed);
             // driverElements.lineBtn.classList.remove('holding');
             return;
@@ -31,6 +30,7 @@ function setupHold(button, onComplete, duration = 1500) {
         timer = setTimeout(() => {
             timer = null;
             button.classList.remove('holding');
+            console.info("\n\n\nЗАПООЛНЕНО\n\n\n\n");
             onComplete();
         }, duration);
     };
@@ -44,15 +44,15 @@ function setupHold(button, onComplete, duration = 1500) {
 }
 
 function setupTimoutElement(duration = 5000){
-    let timer = null;
-    timer = setTimeout(() => {
+    offerTimer = null;
+    offerTimer = setTimeout(() => {
 
             timer = null;
             // button.classList.remove('holding');
             // onComplete();
             console.info(driverState);
             if(driverState === DRIVER_STATE.OFFER){
-                setDriverState(DRIVER_STATE.WAITING);
+                skipCurrentOrder(order.id, false);
 
             }    
         }, duration);

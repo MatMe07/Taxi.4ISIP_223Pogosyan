@@ -22,6 +22,7 @@ async function setPoint(who, which, lat, lon, address) {
         clientElements.searchInput2.value = address;
     }
     let markerType;
+    console.info("\n\nwho = ", who, "\n\n");
     if (who === 'client'){
         markerType = which === 'from' ? MarkerType.CLIENT_DEFAULT : MarkerType.DESTINATION;
     }
@@ -51,6 +52,7 @@ function SetAllTariff(tariffs, routeInfo) {
     tariffs.forEach(tar => {
         tariffsList.push(new Tariff(tar.tariffId, tar.className, tar.totalPrice, tar.displayTotalTime, tar.classPathVehicle, routeInfo?.distanceMeters !== -1))
     });
+    selectTariff = tariffsList[0];
     UpdateTariff();
 }
 
@@ -74,17 +76,13 @@ function goToWaitingDriver(isCreated, orderId) {
 }
 
 
-function acceptOrder(){
-
-}
 
 onHostMessage('SetDefaultSet', payload => {
-    console.info(payload);
     SetDefaultSet(payload.allPaymentsMethod, payload.selectPaymentMethod);
 });
 
 onHostMessage('setPoint', async payload => {
-    await setPoint("client", payload.which, payload.lat, payload.lon, payload.address);
+    await setPoint(payload.who, payload.which, payload.lat, payload.lon, payload.address);
     SetAllTariff(payload.tariffs, payload.routeInfo);
 });
 
@@ -100,12 +98,12 @@ onHostMessage('updateTariff', payload => {
 onHostMessage('showRoute', async payload => {
     // await showRoute(payload.coordinates, payload.startPoint, payload.endPoint);
     await showRoute(payload.coordinates);
-    
     SetAllTariff(payload.tariffs, payload.routeInfo);
+     
 });
 
 onHostMessage('GoToWaitingDriver', payload => {
-    console.info(payload);
+    // console.info(payload);
     goToWaitingDriver(payload.isCreated, payload.orderId);
 });
 
@@ -117,10 +115,11 @@ onHostMessage('setClientState', payload => {
 onHostMessage('showRouteMain', async payload =>{
     driverAddressRoute = RouteInfo.fromJSON(payload)
     await showRoute(driverAddressRoute.coordinates);
+    setRouteInfo();
 });
 
 onHostMessage('acceptOrder', async payload => {
-    console.info(payload);
+    // console.info(payload);
 
     const addressDriver = Address.fromJSON(payload.addressDriver);
 
@@ -135,3 +134,6 @@ onHostMessage('acceptOrder', async payload => {
 
 });
 
+onHostMessage('notifyCancelOrder', payload => {
+    applyOrderCanceled(payload || {});
+});

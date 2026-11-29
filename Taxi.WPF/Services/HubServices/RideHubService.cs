@@ -36,22 +36,36 @@ namespace Taxi.WPF.Services.HubServices
             await _hubConnection.InvokeAsync("GetDriver",  orderId);
         }
 
-        public async Task AddToGroup(int orderId)
+        public async Task AddToGroupAsync(int orderId)
         {
             await _hubConnection.InvokeAsync("AddToGroup", $"order:{orderId}");
         }
+        public async Task RemoveFromGroupAsync(int orderId)
+        {
+            await _hubConnection.InvokeAsync("RemoveFromGroup", $"order:{orderId}");
+        }
+
 
         public async Task takeOrder(int orderId, RoutePoint driverPoint)
         {
             await _hubConnection.InvokeAsync("takeOrder", orderId, driverPoint);
 
         }
+        public async Task CancelOrderAsync(int orderId)
+        {
+            await _hubConnection.InvokeAsync("cancelOrderAsync", orderId);
+        }
+        public async Task SkipOrderAsync(int orderId, bool isSkipDriver)
+        {
+            await _hubConnection.InvokeAsync("skipOrderAsync", orderId, isSkipDriver);
+        }
+
 
         public void BindingAllMethodsInInterface<TInterface>(TInterface realize) 
         {
+            var df = typeof(TInterface);
             var methods = typeof(TInterface).GetMethods();
-            //var df = typeof(TInterface);
-            foreach(var method in methods)
+            foreach (var method in methods)
             {
                 var paramTypes = method.GetParameters().Select(p=>p.ParameterType).ToArray();
                 var subscription = _hubConnection.On(method.Name, paramTypes, async args =>

@@ -7,8 +7,12 @@ function btnCloseModalCancel() {
     // console.info(selectedPaymentMethod);
 }
 
-function closeModalCancel(){
+function closeModalCancel(isCancel=false){
     btnCloseModalCancel();
+    clearDriverRoute();
+    if (!isCancel)
+        postToHost({type:'cancelOrder', orderId: order.id.toString()});
+
     setDriverState(DRIVER_STATE.CANCELED);
 }
 

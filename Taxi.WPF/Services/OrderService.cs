@@ -37,15 +37,5 @@ namespace Taxi.WPF.Services
             return (result.isCreated, result.orderId);
         }
 
-        public async Task CancelOrderAsync(int orderId)
-        {
-            _ = await _http.PatchAsync($"api/order/closeOrder?orderId={orderId}", null);
-
-        }
-
-        public async Task TakeOrder(int orderId, int idDriver)
-        {
-
-        }
     }
 }

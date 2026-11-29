@@ -29,7 +29,8 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
         private readonly PaymentMethodService paymentMethodService;
         private readonly ProfileService profileService;
         private readonly OrderService orderService;
-        private readonly RideHubService rideHubService;
+        private readonly RideHubService hubConnect;
+
 
         private string TypeRoute;
 
@@ -52,14 +53,15 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
             paymentMethodService = _paymentMethod;
             profileService = _profileSerivce;
             this.orderService = orderService;
-            rideHubService = hubService;
+            hubConnect = hubService;
             TypeRoute = Environment.GetEnvironmentVariable("TypeRoute");    
             _from = new RoutePoint();
             _to = new RoutePoint();
             _routeInfeFromTo = new();
             AppSettings.Instance.PropertyChanged += OnAppSettingsChanged;
 
-            rideHubService.BindingAllMethodsInInterface<IClientContract>(this);
+            hubConnect.BindingAllMethodsInInterface<IClientContract>(this);
+            hubConnect.BindingAllMethodsInInterface<IGeneralContract>(this);
         }
 
         private void OnAppSettingsChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -109,7 +111,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
 
             var messageData = new
             {
-                //who,
+                who,
                 Which = which,
                 Lat = point.Lat,
                 Lon = point.Lon,
@@ -130,7 +132,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
             {
                 case "ready":
                     //await viewModel.SetDefaultFromAsync();
-                    await rideHubService.StartAsync();
+                    await hubConnect.StartAsync();
                     await SentDefaultSettings();
                     break;
 
@@ -192,7 +194,9 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
 
         private async Task CancelOrderAsync(int orderId)
         {
-            await orderService.CancelOrderAsync(orderId);
+            await hubConnect.CancelOrderAsync(orderId);
+            //await orderService
+
         }
 
         private async Task CreateNewOrder(int tariffId, int paymentId, decimal paymentAmount)
@@ -216,7 +220,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
                 };
 
                 CallJsAsync("GoToWaitingDriver", messageData);
-                await rideHubService.AddToGroup((int)orderId);
+                await hubConnect.AddToGroupAsync((int)orderId);
             }
 
         }
@@ -238,7 +242,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
             {
                 await ShowNoticeAsync("Сначала выберите обе точки");
 
-                return null;
+                return new();
             }
             var routeInfeFromTo = new RouteInfo();
             switch (TypeRoute)
@@ -342,6 +346,17 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
             {
                 CallJsAsync("acceptOrder", sendClientAcceptOrder);
             });
+        }
+
+        public async Task CancelOrder(int orderId)
+        {
+            _sendClientAcceptOrder = null; 
+            await Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                CallJsAsync("notifyCancelOrder", orderId);
+            });
+            await hubConnect.RemoveFromGroupAsync(orderId);
+
         }
     }
 

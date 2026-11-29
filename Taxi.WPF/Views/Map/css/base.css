@@ -30,7 +30,6 @@ body {
     --fonts-families-main: 'YS Text', 'Helvetica Neue', Arial, sans-serif;
         --driver-success: #12A46F;
     --driver-success-bg: rgba(18, 164, 111, 0.12);
-    --driver-danger: #dd6861;
     --driver-info-bg: rgba(74, 144, 226, 0.14);
 }
 
@@ -73,7 +72,8 @@ span {
     --shadow-suggest-color: rgba(117, 115, 111, 0.2);
         --driver-success: #12A46F;
     --driver-success-bg: rgba(18, 164, 111, 0.12);
-    --driver-danger: #dd6861;
+    --driver-danger: #15294E;
+
     --driver-info-bg: rgba(74, 144, 226, 0.14);
 }
 
@@ -115,7 +115,8 @@ span {
     
     --driver-success: #2BC98A;
     --driver-success-bg: rgba(43, 201, 138, 0.16);
-    --driver-danger: #FF6B5E;
+    --driver-danger: #fff;
+
     --driver-info-bg: rgba(74, 144, 226, 0.22);
 }
 

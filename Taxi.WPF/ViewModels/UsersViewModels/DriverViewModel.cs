@@ -22,20 +22,24 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
         private readonly RideHubService hubConnect;
         private readonly PoezdkaService poezdkaService;
         private readonly GeocodeService geocodeService;
+        private readonly OrderService orderService;
+
         private readonly RoutingService routingService;
 
         private RoutePoint _driverAddress = new();
         private RouteInfo _routeInfoDriverToClent = new();
-        private GetDriverRequest _request;
+        private GetDriverRequest? _request;
         private string TypeRoute;
 
         public Action<string, object> CallJsAsync { get; set; }
 
-        public DriverViewModel(GeocodeService _geocodeService, RoutingService _routingService, RideHubService hubConnect, PoezdkaService poezdkaService) {
+        public DriverViewModel(GeocodeService _geocodeService, RoutingService _routingService, RideHubService hubConnect, PoezdkaService poezdkaService, OrderService orderService)
+        {
             this.hubConnect = hubConnect;
-            this.poezdkaService = poezdkaService; 
+            this.poezdkaService = poezdkaService;
             geocodeService = _geocodeService;
             routingService = _routingService;
+            this.orderService = orderService;
             AppSettings.Instance.PropertyChanged += OnAppSettingsChanged;
             hubConnect.OnMessageReceived += (message) =>
             {
@@ -45,6 +49,8 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
 
 
             hubConnect.BindingAllMethodsInInterface<IDriverContract>(this);
+            hubConnect.BindingAllMethodsInInterface<IGeneralContract>(this);
+
             //this.hubConnect.Regi
 
         }
@@ -103,11 +109,37 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
                     }
                 case "takeOrder":
                     {
-
-                        await hubConnect.takeOrder(_request.OrderId, _driverAddress);
+                        if (_request != null)
+                            await hubConnect.takeOrder(_request.OrderId, _driverAddress);
                         break;
                     }
+                case "cancelOrder":
+                    string? orderIdStr = root.GetProperty("orderId").GetString();
+                    if (int.TryParse(orderIdStr, out int orderId))
+                        await CancelOrderAsync(orderId);
+                    break;
+                case "skipOrder":
+                    orderIdStr = root.GetProperty("orderId").GetString();
+                    var isDriverSkip = root.GetProperty("isSkipDriver").GetBoolean();
+
+                    if (int.TryParse(orderIdStr, out orderId))
+                        await SkipOrderAsync(orderId, isDriverSkip);
+                    break;
+            
             }
+        }
+        private async Task CancelOrderAsync(int orderId)
+        {
+            //await orderService.CancelOrderAsync(orderId);
+            await hubConnect.CancelOrderAsync(orderId);
+
+        }
+        private async Task SkipOrderAsync(int orderId, bool isSkipDriver)
+        {
+            //await orderService.CancelOrderAsync(orderId);
+            await hubConnect.SkipOrderAsync(orderId, isSkipDriver);
+            _request = null;
+
         }
 
         private async Task UpdateRouteAsync()
@@ -135,8 +167,8 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
         public async Task NewOrder(GetDriverRequest request)
         {
             _request = request;
-            string js = JsonSerializer.Serialize(request, JsHelper.JsonOptions);
-            Debug.WriteLine(js);
+            //string js = JsonSerializer.Serialize(request, JsHelper.JsonOptions);
+            //Debug.WriteLine(js);
             await UpdateRouteAsync();
 
             var messageData = new
@@ -152,10 +184,8 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
             });
             //CallJsAsync("newOrder", messageData);
         }
-        public async Task SetPointAsync( RoutePoint point, bool addressName = false)
+        public void SetPointAsync( RoutePoint point, bool addressName = false)
         {
-
-
             var messageData = new
             {
                 point,
@@ -177,7 +207,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
                 //}
                 _driverAddress = point;
 
-                await SetPointAsync(point, IsCoord);
+                SetPointAsync(point, IsCoord);
 
                 //await UpdateRouteAsync();
             }
@@ -190,6 +220,18 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
         public Task JoinOrderGroup(string orderId)
         {
             throw new NotImplementedException();
+        }
+
+        public async Task CancelOrder(int orderId)
+        {
+            _routeInfoDriverToClent = new();
+            _request = null;
+            await Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                CallJsAsync("notifyCancelOrder", orderId);
+            });
+            await hubConnect.RemoveFromGroupAsync(orderId);
+
         }
     }
 }

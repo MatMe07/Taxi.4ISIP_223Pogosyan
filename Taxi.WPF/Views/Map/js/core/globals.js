@@ -117,8 +117,6 @@ class Address {
   }
 
   static fromJSON(data) {
-    console.info("Address");
-    console.info(data);
     return data ? new Address(data) : null;
   }
 }
@@ -139,6 +137,17 @@ class RouteInfo {
   get durationMinutes() {
     return Math.ceil(this.durationSeconds / 60);
   }
+
+  get distanceDisplay(){
+    // const km = Math.floor(this.distanceMeters / 1000);
+    // const meters = Math.trunc(this.distanceMeters % 1000);
+    // return `${km> 0 ? `${km} км ` : ''}${meters > 0 ? `${meters} м` : ''}`.trim();
+    if (this.distanceMeters >= 1000) {
+        return `${this.distanceKm} км`;
+    }
+    return `${this.distanceMeters} м`;
+  }
+  
   static parse(json) {
     if (!json) return null;
     return typeof json === 'string' ? JSON.parse(json) : json;
@@ -146,8 +155,6 @@ class RouteInfo {
 
   static fromJSON(json) {
     const data = this.parse(json);
-    console.info("RouteInfo");
-    console.info(data);
     return data ? new RouteInfo(data) : null;
   }
   
@@ -167,8 +174,6 @@ class OrderRequest {
 
   static fromJSON(json) {
     const data = typeof json === 'string' ? JSON.parse(json) : json;
-    console.info("OrderRequest");
-    console.info(data);
     return data ? new OrderRequest(data) : null;
   }
 }
@@ -185,8 +190,6 @@ class Order {
 
   static fromJSON(json) {
     const data = typeof json === 'string' ? JSON.parse(json) : json;
-        console.info("Order");
-    console.info(data);
     return new Order(data);
   }
 }

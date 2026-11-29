@@ -19,7 +19,7 @@ namespace Taxi.API.Server.Services
             var driver = await _context.DriverProfiles.FirstOrDefaultAsync(d => d.UserId == userID);
             if (driver == null) return null;
             Debug.WriteLine(driver.Id);
-            var waybill = await _context.Waybills.FirstOrDefaultAsync(w => w.DriverId == driver.Id);
+            var waybill = await _context.Waybills.Where(w=>w.DriverId == driver.Id).OrderByDescending(w=>w.Id).FirstOrDefaultAsync();
             if (waybill == null || waybill?.ReturnTime != null)
                 return new RideResponse
             {

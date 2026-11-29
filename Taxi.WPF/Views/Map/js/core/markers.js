@@ -23,7 +23,7 @@ async function applyPoint(markerType, coords, isZoom = true) {
 
     map.addChild(markers[markerType]);
 
-    if (markerType === MarkerType.CLIENT_DEFAULT && isZoom) {
+    if (markerType === MarkerType.CLIENT_DEFAULT || isZoom) {
         map.setLocation({
             center: coords,
             zoom: 16,

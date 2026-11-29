@@ -17,6 +17,7 @@ namespace Taxi.Core.Models.Order
         public int DriverPoezdok { get; set; }
         public string VehicleNumber { get; set; }
         public string VehicleColor { get; set; }
+        public string VehicleModel { get; set; }
 
 
     }

@@ -10,10 +10,6 @@ class Tariff {
 }
 
 var tariffsList = [
-    new Tariff(1, 'Эконом', 339, '12 мин', 'imgs/classTariff/ekonomClass.png'),
-    new Tariff(2, 'Комфорт', 450, '7 мин', 'imgs/classTariff/komfort.png'),
-    new Tariff(3, 'Бизнес', 790, '4 мин', 'imgs/classTariff/business.png'),
-    new Tariff(4, 'Минивэн', 340, '5 мин', 'imgs/classTariff/miniven.png')
 ];
 
 
@@ -24,7 +20,7 @@ function inti_Traffics() {
         const clickedButton = event.target.closest('.btnTariffs');
         if (!clickedButton) return;
         selectTariff = tariffsList.find(t => t.id == clickedButton.id);
-        // console.info(selectTariff);
+        console.info(selectTariff);
 
         tariffContainer.querySelectorAll('.btnTariffs').forEach(btn => {
             btn.setAttribute('aria-pressed', 'false');
@@ -51,6 +47,7 @@ function UpdateTariff() {
     // console.info("VIZZOOVVV");
     // console.info(tariffsList);
     tariffsList.forEach(tarif => {
+        // console.info(tarif);
         // console.info(tarif);
         if (!tarif.isRoute) {
             const disabledButtonHTML = `

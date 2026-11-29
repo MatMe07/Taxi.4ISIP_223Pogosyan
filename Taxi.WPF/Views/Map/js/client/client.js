@@ -21,6 +21,7 @@ function cacheClientElements() {
 
     clientElements.btnPaymentMethod = document.querySelector('.btnPaymentMethod');
     clientElements.btnConfirm = document.getElementById('btn-confirm');
+    clientElements.btnConfirmCancelOrder = document.getElementById('btn-confirm-cancelOrder');
     clientElements.methodPayment = document.getElementById('methodPayment');
     clientElements.modal = document.querySelector('.Modal');
     clientElements.modalClose = document.querySelector('.modal-close');

@@ -4,8 +4,7 @@
 onHostMessage('setPoint', async payload => {
     // setAvailableOrders(payload.orders);
     driverAddress = Address.fromJSON(payload.point);
-    console.info("setPoint");
-    console.info(driverAddress);
+
     toClientRoute.addressOtkuda = driverAddress;
     await setPoint(driverAddress , 'from');
 
@@ -13,23 +12,30 @@ onHostMessage('setPoint', async payload => {
 
 onHostMessage('newOrder', payload => {
     // setActiveOrder(payload.order);
-    console.info(payload);
+    // console.info(payload);
     order = Order.fromJSON(payload.request);
     // postToHost({type: ''})
     toClientRoute= RouteInfo.fromJSON(payload.routeDriverToClent);
     console.info("newOrder");
-    console.info(toClientRoute);
+    // console.info(toClientRoute);
 
     toClientRoute.addressKuda = order.request.addressOtkuda;
 
     setDriverState(DRIVER_STATE.OFFER);
+    
 
 });
 
 onHostMessage('tryToOnline', payload => {
-    console.info(payload);
+    // console.info(payload);
     driverIsAllowed = payload.isAllowed;
     messageIsAllowed = payload.message;
+});
+onHostMessage('notifyCancelOrder', payload => { //orderId
+    // console.info(payload);
+    closeModalCancel(true);
+    order = new Order();
+    toClientRoute = new RouteInfo();
 });
 
 
