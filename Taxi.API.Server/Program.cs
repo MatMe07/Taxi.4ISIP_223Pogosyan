@@ -5,11 +5,13 @@ using Microsoft.IdentityModel.Tokens;
 using OfficeOpenXml;
 using QuestPDF.Infrastructure;
 using System.Text;
+using System.Threading.Channels;
 using Taxi;
 using Taxi.API.Server;
 using Taxi.API.Server.Hubs;
 using Taxi.API.Server.Models;
 using Taxi.API.Server.Services;
+using Taxi.Core.Models.Order;
 
 DotEnv.Load();
 
@@ -68,7 +70,12 @@ builder.Services.AddHttpClient<GeocodeService>();
 builder.Services.AddHttpClient<RoutingService>();
 
 builder.Services.AddTransient<CaptchaService>();
+
+
 builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<MemoryCache>();
+
+
 builder.Services.AddTransient<VehiclesServices>();
 builder.Services.AddTransient<TariffService>();
 builder.Services.AddTransient<PaymentsService>();
@@ -80,6 +87,10 @@ builder.Services.AddTransient<UsersService>();
 builder.Services.AddTransient<GenerationFilesService>();
 
 builder.Services.AddSingleton<TariffCalculator>();
+
+var channel = Channel.CreateBounded<GetDriverRequest>(new BoundedChannelOptions(10));
+builder.Services.AddSingleton(channel);
+builder.Services.AddHostedService<OrderDispatcherWorder>();
 
 
 builder.Services.AddTransient<ProfileService>();

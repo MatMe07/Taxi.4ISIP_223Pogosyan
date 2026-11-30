@@ -31,11 +31,11 @@ namespace Taxi.API.Server.Services
         private static readonly TimeSpan CacheExpiration = TimeSpan.FromHours(24);
 
 
-        public RoutingService(HttpClient http)
+        public RoutingService(HttpClient http, MemoryCache memoryCache)
         {
             //DotEnv.Load()
             httpClient = http;
-            _cache = AppCache.Cache;
+            _cache = memoryCache;
 
             RoutingApiKey = Environment.GetEnvironmentVariable("RoutingApiKey");
             RoutingMapboxToken = Environment.GetEnvironmentVariable("RoutingMapboxToken");

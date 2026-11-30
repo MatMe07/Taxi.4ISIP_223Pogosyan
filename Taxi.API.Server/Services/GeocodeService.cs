@@ -25,10 +25,10 @@ namespace Taxi.API.Server.Services
         private readonly HttpClient _http;
         private readonly MemoryCache _cache;
 
-        public GeocodeService(HttpClient http)
+        public GeocodeService(HttpClient http, MemoryCache memoryCache)
         {
             _http = http;
-            _cache = AppCache.Cache;
+            _cache = memoryCache;
 
             GeocodeUrl = Environment.GetEnvironmentVariable("GeocodeUrl");
             GeocodeApiKey = Environment.GetEnvironmentVariable("GeocodeApiKey");

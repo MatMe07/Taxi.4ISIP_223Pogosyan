@@ -45,7 +45,7 @@ namespace Taxi.API.Server.Hubs
             await base.OnConnectedAsync();
         }
 
-        public async Task takeOrder(int orderId, RoutePoint pointDriver)
+        public async Task TakeOrder(int orderId, RoutePoint pointDriver)
         {
             var order = await _context.Orders.FirstOrDefaultAsync(o=>o.Id == orderId);
             if (order?.DriverId == null)
@@ -63,7 +63,7 @@ namespace Taxi.API.Server.Hubs
             }
         }
 
-        public async Task cancelOrderAsync(int orderID)
+        public async Task CancelOrderAsync(int orderID)
         {
             var groupname = $"order:{orderID}";
             _logger.LogInformation(
@@ -86,7 +86,7 @@ namespace Taxi.API.Server.Hubs
 
         
 
-        public async Task skipOrderAsync(int orderId, bool isSkipDriver)
+        public async Task SkipOrderAsync(int orderId, bool isSkipDriver)
         {
             var cacheKey = $"CancelingDrivers:{orderId}";
             if (!int.TryParse(Context.UserIdentifier, out int skipedUserID))
@@ -114,7 +114,8 @@ namespace Taxi.API.Server.Hubs
 
                 _cache.Set(cacheKey, cancelingDrivers, ttl);
             }
-            var driverId = _orderService.GetFreeDriver(orderId);
+            var driverId = 2;
+            //var driverId = _orderService.GetFreeDriver(orderId);
             var user = await _context.Users.FirstOrDefaultAsync(u => u.DriverProfile.Id == driverId);
             if (driverId == 0 || user == null) return;
             Debug.WriteLine(user.Id);
