@@ -30,7 +30,8 @@ namespace Taxi.WPF.Services
                 AddressKuda=AddressKuda,
                 PaymentMethodId=PaymentMethodId,
                 PaymentAmount=PaymentAmount,
-                RouteInfo = routeInfo
+                RouteInfo = routeInfo,
+                CreateAt = DateTimeOffset.UtcNow
             };
             var response = await _http.PostAsJsonAsync("api/order/createNewOrder", orderReq);
             var result = await response.Content.ReadFromJsonAsync<OrderResponse>();

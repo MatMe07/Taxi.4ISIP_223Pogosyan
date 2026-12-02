@@ -11,6 +11,7 @@ namespace Taxi.Core.SharedHub
     public interface IDriverContract : IGeneralContract
     {
         Task NewOrder(GetDriverRequest driverRequest);
-        
+        Task TimeIsUp();
+        Task OrderAssigned();
     }
 }

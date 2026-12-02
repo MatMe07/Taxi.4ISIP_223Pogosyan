@@ -48,7 +48,7 @@ function cacheClientElements() {
 }
 
 function setClientState(nextState) {
-
+    
     clientState = nextState;
     clientElements.layer.dataset.state = nextState;
     updateORderState(nextState);

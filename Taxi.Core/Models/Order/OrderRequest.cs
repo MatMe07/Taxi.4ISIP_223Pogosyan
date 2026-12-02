@@ -18,6 +18,7 @@ namespace Taxi.Core.Models.Order
 
         public RouteInfo RouteInfo { get; set; }
 
+        public DateTimeOffset CreateAt { get; set; }
 
     }
 }

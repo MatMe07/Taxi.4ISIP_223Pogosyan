@@ -1,8 +1,10 @@
 ﻿
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using System.Diagnostics;
 using System.Threading.Channels;
+using System.Threading.Tasks;
 using Taxi.API.Server.Hubs;
 using Taxi.API.Server.Models;
 using Taxi.Core.Models.Order;
@@ -11,57 +13,82 @@ namespace Taxi.API.Server.Services
 {
     public class OrderDispatcherWorder : BackgroundService
     {
-        private readonly ChannelReader<GetDriverRequest> _channelReader;
-        private readonly TaxiBaseContext _context;
+        private readonly Channel<int> _channel;
         private readonly IHubContext<RideHub> _hubContext;
-        private readonly IMemoryCache _cache;
+        private readonly IServiceScopeFactory _serviceScopeFactory;
+        //private readonly IMemoryCache _cache;
+        private readonly ILogger<OrderDispatcherWorder> _logger;
+        //private readonly DriverAssignmentService _driverAssignment;
 
-        public OrderDispatcherWorder(Channel<GetDriverRequest> channel, TaxiBaseContext taxiBaseContext, IHubContext<RideHub> hubContext, MemoryCache cache)
+
+        public OrderDispatcherWorder(Channel<int> channel, IHubContext<RideHub> hubContext, IServiceScopeFactory serviceScopeFactory, ILogger<OrderDispatcherWorder> logger)
         {
-            _channelReader = channel;
-            _context = taxiBaseContext;
+            _channel = channel;
             _hubContext = hubContext;
+            _serviceScopeFactory = serviceScopeFactory;
+            _logger = logger;
         }
-        public int GetFreeDriver(int orderId)
-        {
-            var cacheKey = $"CancelingDrivers:{orderId}";
 
-            //var driverIds =  _context.DriverProfiles.Where(dr=>dr.Orders.Select(o=>o.Poezdkas.Where(p=>p.FinishedAt != null)).Count() == 0).OrderBy(dr=>dr.Rating).Select(dr=>dr.Id).ToList();
-            var driverIds = _context.DriverProfiles.Where(
-                dr => dr.IsActive
-                && dr.Waybills.Any(w => w.ReturnTime == null && w.StartedAt.AddHours(24) > DateTime.UtcNow)
-                && !dr.Orders.Any(o => o.Poezdkas.Any(p => p.FinishedAt == null) || o.StatusId == 2 || o.StatusId == 3)
-            ).OrderByDescending(dr => dr.Rating).Select(dr => dr.Id).ToList();
-
-            _cache.TryGetValue(cacheKey, out List<int>? cancelingDrivers);
-
-            var driverIdWithoutCanceling = driverIds.Except(cancelingDrivers ?? []);
-            foreach (var item in driverIdWithoutCanceling) Debug.WriteLine(item);
-            if (driverIdWithoutCanceling.Any())
-            {
-                return driverIdWithoutCanceling.First();
-            }
-            if (driverIds.Count != 0)
-            {
-
-                return driverIds.First();
-            }
-            else return 0;
-        }
 
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            await foreach (var order in _channelReader.ReadAllAsync(stoppingToken))
+            await foreach (var orderId in _channel.Reader.ReadAllAsync(stoppingToken))
             {
-                await DispatchOrderAsync(order, stoppingToken);
-            }
+                _logger.LogInformation("Order Dispatch | orderID: {orderId}", orderId);
+                using var scope = _serviceScopeFactory.CreateScope();
+                var _driverAssignment = scope.ServiceProvider.GetRequiredService<DriverAssignmentService>();
 
+                var userId = await _driverAssignment.FindAndLockDriver(orderId);
+                _driverAssignment._memoryCache.TryGetValue($"order:{orderId}", out GetDriverRequest driverRequest);
+                if (userId == null)
+                {
+                    if (driverRequest == null) continue;
+                    if(driverRequest.orderRequest.CreateAt - DateTimeOffset.UtcNow > TimeSpan.FromMinutes(5))
+                    {
+                        _hubContext.Clients.Group($"order:{orderId}").SendAsync("CancelOrder", orderId, "Свободных водителей пока нет", stoppingToken);
+                        continue;
+                    }
+                    else if(driverRequest.orderRequest.CreateAt - DateTimeOffset.UtcNow > TimeSpan.FromMinutes(2))
+                    {
+                        //var _context = scope.ServiceProvider.GetRequiredService<TaxiBaseContext>();
+                        //var UserClient = await _context.Users.FirstOrDefaultAsync(u => u.ClientProfile.Id == driverRequest.orderRequest.ClientId);
+                        _hubContext.Clients.Group($"order:{orderId}").SendAsync("OrderDelayed", "Водителей рядом сейчас мало, но мы продолжаем искать...", stoppingToken);
+                        //continue;
+                    }
+                        _ = RetryLaterOrderAsync(orderId, TimeSpan.FromSeconds(2), stoppingToken);
+                    continue;
+                }
+                //_cache.Set($"driver:offer:{driverID}", orderId, TimeSpan.FromSeconds(5));
+                //_driverAssignment.SetDriverStatus(userId.Value, DriverStatus.Offered);
+
+
+                _hubContext.Clients.User(userId.ToString()).SendAsync("NewOrder", driverRequest, stoppingToken);
+
+                await DispatchOrderAsync(orderId, userId.Value, TimeSpan.FromSeconds(6), stoppingToken);
+            }
         }
 
-        private async Task DispatchOrderAsync(GetDriverRequest orderRequest, CancellationToken stoppingToken)
+        private async  Task RetryLaterOrderAsync(int orderID, TimeSpan timeSpan,  CancellationToken stoppingToken)
         {
+            await Task.Delay(timeSpan, stoppingToken);
+            await _channel.Writer.WriteAsync(orderID, stoppingToken);
+        }
 
+        private async Task DispatchOrderAsync(int orderId, int userId, TimeSpan timeout, CancellationToken stoppingToken)
+        {
+            await Task.Delay(timeout, stoppingToken);
+            using var scope = _serviceScopeFactory.CreateScope();
+            var _context = scope.ServiceProvider.GetRequiredService<TaxiBaseContext>();
+            var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == orderId);
+
+            if (order != null && order.DriverId == null && order.CancelledAt == null)
+            {
+                var _driverAssignment = scope.ServiceProvider.GetRequiredService<DriverAssignmentService>();
+                _driverAssignment.TryClearOfferDriverStatus(orderId, userId);
+
+                await _channel.Writer.WriteAsync(orderId, stoppingToken);
+            }
         }
     }
 }

@@ -51,7 +51,6 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
             hubConnect.BindingAllMethodsInInterface<IDriverContract>(this);
             hubConnect.BindingAllMethodsInInterface<IGeneralContract>(this);
 
-            //this.hubConnect.Regi
 
         }
 
@@ -78,7 +77,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
                     {
                         var response = await poezdkaService.TryToConnectAsync();
                         CallJsAsync("tryToOnline", response);
-                        await hubConnect.StartAsync();
+                        await hubConnect.StartAsync(isDriver:true);
 
                         break;
                     }
@@ -123,7 +122,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
                     var isDriverSkip = root.GetProperty("isSkipDriver").GetBoolean();
 
                     if (int.TryParse(orderIdStr, out orderId))
-                        await SkipOrderAsync(orderId, isDriverSkip);
+                        await SkipOrderAsync(orderId, isDriverSkip ? (byte)1 : (byte)0);
                     break;
             
             }
@@ -134,7 +133,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
             await hubConnect.CancelOrderAsync(orderId);
 
         }
-        private async Task SkipOrderAsync(int orderId, bool isSkipDriver)
+        private async Task SkipOrderAsync(int orderId, byte isSkipDriver)
         {
             //await orderService.CancelOrderAsync(orderId);
             await hubConnect.SkipOrderAsync(orderId, isSkipDriver);
@@ -144,6 +143,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
 
         private async Task UpdateRouteAsync()
         {
+            if (_request == null) return;
             var _from = _driverAddress;
             var _to = _request.orderRequest.AddressOtkuda;
             switch (TypeRoute)
@@ -232,6 +232,22 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
             });
             await hubConnect.RemoveFromGroupAsync(orderId);
 
+        }
+
+        public async Task TimeIsUp()
+        {
+            await Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                CallJsAsync("timeIsUp", new { });
+            });
+        }
+
+        public async Task OrderAssigned()
+        {
+            await Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                CallJsAsync("orderAssigned", new { });
+            });
         }
     }
 }

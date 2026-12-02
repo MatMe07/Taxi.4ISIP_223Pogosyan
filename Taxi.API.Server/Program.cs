@@ -80,6 +80,7 @@ builder.Services.AddTransient<VehiclesServices>();
 builder.Services.AddTransient<TariffService>();
 builder.Services.AddTransient<PaymentsService>();
 builder.Services.AddTransient<OrderService>();
+builder.Services.AddTransient<DriverAssignmentService>();
 
 
 builder.Services.AddTransient<PoesdkaService>();
@@ -88,7 +89,7 @@ builder.Services.AddTransient<GenerationFilesService>();
 
 builder.Services.AddSingleton<TariffCalculator>();
 
-var channel = Channel.CreateBounded<GetDriverRequest>(new BoundedChannelOptions(10));
+var channel = Channel.CreateBounded<int>(new BoundedChannelOptions(10));
 builder.Services.AddSingleton(channel);
 builder.Services.AddHostedService<OrderDispatcherWorder>();
 

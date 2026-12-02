@@ -3,10 +3,12 @@ using Microsoft.Web.WebView2.Core;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Security.Permissions;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -20,31 +22,35 @@ namespace Taxi
         public JsonElement Value { get; set; }
         public DateTimeOffset? ExpiresAt { get; set; }
     }
-    public record DriverActive(int driverId, DateTimeOffset UpdateAt);
+    public enum DriverStatus
+    {
+        Free,
+        Busy,
+        Offered
+    }
+    public record DriverState(int UserId, DriverStatus Status, DateTimeOffset UpdateAt, int? OfferOrderId = null, DateTimeOffset? OfferExpiresAt =null);
     public class MemoryCache(IMemoryCache memoryCache)
     {
         private readonly IMemoryCache _cache = memoryCache;
 
-        //private readonly ConcurrentDictionary<string, byte> _activeDriversIds = new();
-
+        public readonly ConcurrentDictionary<int, DriverState> _activeDriversIds = new();
         private readonly ConcurrentDictionary<string, JsonElement> _cacheSaveFileJson = new();
         private readonly ConcurrentDictionary<string, DateTimeOffset?> _expiry = new();
-        //private static readonly JsonSerializerOptions Opts = new JsonSerializerOptions();
+        private readonly JsonSerializerOptions JsonOptions = new()
+        {
+            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+        };
         private readonly string _filePath = "_cache.json";
 
 
-        public  void UpdateStatusDriver(int driverId)
-        {
-            var state = new DriverActive(driverId,  DateTimeOffset.UtcNow);
-            Set($"driver:status:{driverId}", state, TimeSpan.FromSeconds(30));
-        }
-        
+
 
         public bool TryGet<TItem>(string key, out TItem item)
         {
+            
             item = default;
-            JsonElement json;
-            if (!_cacheSaveFileJson.TryGetValue(key, out json)) return false;
+            if (!_cacheSaveFileJson.TryGetValue(key, out JsonElement json)) return false;
             DateTimeOffset? exp;
             if (_expiry.TryGetValue(key, out exp) && exp.HasValue && exp.Value <= DateTimeOffset.UtcNow)
             {
@@ -52,7 +58,7 @@ namespace Taxi
                 return false;
             }
 
-            item = JsonSerializer.Deserialize<TItem>(json);
+            item = JsonSerializer.Deserialize<TItem>(json, JsonOptions);
             return true;
         }
 
@@ -63,7 +69,7 @@ namespace Taxi
 
         public void Set<TItem>(string key, TItem value, TimeSpan? ttl = null)
         {
-            _cacheSaveFileJson[key] = JsonSerializer.SerializeToElement(value);
+            _cacheSaveFileJson[key] = JsonSerializer.SerializeToElement(value, JsonOptions);
             _expiry[key] = ttl is null ? null : DateTimeOffset.UtcNow + ttl;
         }
 

@@ -149,4 +149,5 @@ function applyOrderCanceled(payload = {}) {
     showTariffsSkeleton();
     postToHost({ type: 'updateTariffs' });
     setClientState(CLIENT_STATE.CANCELED);
+    // canceled_screen.querySelector('')
 }

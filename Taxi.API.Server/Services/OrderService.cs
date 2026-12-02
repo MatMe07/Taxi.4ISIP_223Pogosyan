@@ -12,10 +12,10 @@ namespace Taxi.API.Server.Services
 {
     public class OrderService : BaseService
     {
-        private readonly ChannelWriter<GetDriverRequest> _channelWriter;
+        private readonly ChannelWriter<int> _channelWriter;
         private readonly IHubContext<RideHub, IRideContract> _hubContext;
         private readonly IMemoryCache _cache;
-        public OrderService(TaxiBaseContext context, IHubContext<RideHub, IRideContract> hubContext, IMemoryCache cache, Channel<GetDriverRequest> channel) : base(context)
+        public OrderService(TaxiBaseContext context, IHubContext<RideHub, IRideContract> hubContext, IMemoryCache cache, Channel<int> channel) : base(context)
         {
             _hubContext = hubContext;
             _cache = cache;
@@ -41,7 +41,7 @@ namespace Taxi.API.Server.Services
             //var user = await _context.Users.FirstOrDefaultAsync(u=>u.DriverProfile.Id == driverId);
             //if (driverId == 0 || user == null) return;
 
-            await _channelWriter.WriteAsync(driverRequest);
+            await _channelWriter.WriteAsync(driverRequest.OrderId);
 
             //await _hubContext.Clients.User(user.Id.ToString()).NewOrder(driverRequest);
         }

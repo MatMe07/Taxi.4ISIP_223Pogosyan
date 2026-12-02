@@ -2,6 +2,8 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
+using System.Data.Common;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -11,17 +13,18 @@ using Taxi.WPF.Models;
 
 namespace Taxi.WPF.Services.HubServices
 {
-    public class RideHubService 
+    public class RideHubService  : IAsyncDisposable
     {
         private HubConnection _hubConnection;
 
         public event Action<string>? OnMessageReceived;
         public List<IDisposable> _subscriptions = new();
+        private CancellationTokenSource _cts;
 
         public RideHubService(string baseAddress)
         {
             var hubUrl = $"{baseAddress.TrimEnd('/')}/hubs/ride";
-
+            ;
             _hubConnection = new HubConnectionBuilder().WithUrl(hubUrl, options =>
             {
                 options.AccessTokenProvider = () => Task.FromResult(AppSettings.Instance.userSession.access_token.AccesToken);
@@ -49,13 +52,12 @@ namespace Taxi.WPF.Services.HubServices
         public async Task takeOrder(int orderId, RoutePoint driverPoint)
         {
             await _hubConnection.InvokeAsync("TakeOrder", orderId, driverPoint);
-
         }
         public async Task CancelOrderAsync(int orderId)
         {
             await _hubConnection.InvokeAsync("CancelOrderAsync", orderId);
         }
-        public async Task SkipOrderAsync(int orderId, bool isSkipDriver)
+        public async Task SkipOrderAsync(int orderId, byte isSkipDriver)
         {
             await _hubConnection.InvokeAsync("SkipOrderAsync", orderId, isSkipDriver);
         }
@@ -81,16 +83,49 @@ namespace Taxi.WPF.Services.HubServices
 
         }
 
-
-
-        public async Task StartAsync()
+        public async Task UpdateStatusDriverAsync(CancellationToken token)
         {
-            if (_hubConnection.State == HubConnectionState.Disconnected)
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(4));
+
+            try
             {
-                await _hubConnection.StartAsync();
+                while ( await timer.WaitForNextTickAsync(token))
+                {
+                    if (_hubConnection.State == HubConnectionState.Connected)
+                    {
+                        await _hubConnection.InvokeAsync("UpdateStatusDriver", cancellationToken: token);
+                    }
+                }
+
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex);
             }
         }
 
 
+        public async Task StartAsync(CancellationToken token = default, bool isDriver = false)
+        {
+            _cts = CancellationTokenSource.CreateLinkedTokenSource(token);
+            if (_hubConnection.State == HubConnectionState.Disconnected)
+            {
+                await _hubConnection.StartAsync(_cts.Token);
+                if (isDriver)
+                {
+                    UpdateStatusDriverAsync(_cts.Token);
+                }
+            }
+        }
+
+        async ValueTask IAsyncDisposable.DisposeAsync()
+        {
+            await _cts.CancelAsync();
+            if (_hubConnection is not null)
+            {
+                await _hubConnection.DisposeAsync();
+            }
+            _cts.Dispose();
+        }
     }
 }

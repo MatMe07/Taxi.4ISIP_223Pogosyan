@@ -348,12 +348,12 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
             });
         }
 
-        public async Task CancelOrder(int orderId)
+        public async Task CancelOrder(int orderId, string message = "")
         {
             _sendClientAcceptOrder = null; 
             await Application.Current.Dispatcher.InvokeAsync(() =>
             {
-                CallJsAsync("notifyCancelOrder", orderId);
+                CallJsAsync("notifyCancelOrder", new {orderId, message});
             });
             await hubConnect.RemoveFromGroupAsync(orderId);
 
