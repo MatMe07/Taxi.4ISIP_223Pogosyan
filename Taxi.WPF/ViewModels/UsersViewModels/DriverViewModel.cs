@@ -222,13 +222,16 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
             throw new NotImplementedException();
         }
 
-        public async Task CancelOrder(int orderId)
+        public async Task CancelOrder(int orderId, string title="", string subtitle = "")
         {
             _routeInfoDriverToClent = new();
             _request = null;
             await Application.Current.Dispatcher.InvokeAsync(() =>
             {
-                CallJsAsync("notifyCancelOrder", orderId);
+                if (!string.IsNullOrWhiteSpace(title))
+                    CallJsAsync("notifyCancelOrder", new { orderId, title, subtitle });
+                else
+                    CallJsAsync("notifyCancelOrder", new { orderId, title = "Поездка отменена", subtitle = "Заказ отменён" });
             });
             await hubConnect.RemoveFromGroupAsync(orderId);
 
@@ -249,5 +252,6 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
                 CallJsAsync("orderAssigned", new { });
             });
         }
+
     }
 }

@@ -134,6 +134,7 @@ onHostMessage('acceptOrder', async payload => {
 
 });
 
+
 onHostMessage('notifyCancelOrder', payload => {
     applyOrderCanceled(payload || {});
 });

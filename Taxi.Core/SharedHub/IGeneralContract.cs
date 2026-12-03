@@ -10,6 +10,6 @@ namespace Taxi.Core.SharedHub
     {
         Task JoinOrderGroup(string orderId);
 
-        Task CancelOrder(int orderId, string message="");
+        Task CancelOrder(int orderId, string title = "", string subtitle = ""); 
     }
 }

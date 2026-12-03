@@ -126,6 +126,8 @@ namespace Taxi.API.Server.Services
                 drivStatus => new DriverState(userId, DriverStatus.Free, DateTimeOffset.UtcNow),
                 (drivStatus, oldValue) => oldValue with { UpdateAt = DateTimeOffset.UtcNow }
                 );
+            _cache._activeDriversIds.TryGetValue(userId, out var driver);
+            Debug.WriteLine($"{userId}: {driver.Status}");
         }
         public void SetDriverStatus(int userId, DriverStatus status)
         {

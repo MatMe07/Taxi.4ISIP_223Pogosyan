@@ -40,20 +40,23 @@ namespace Taxi.API.Server.Services
                 var _driverAssignment = scope.ServiceProvider.GetRequiredService<DriverAssignmentService>();
 
                 var userId = await _driverAssignment.FindAndLockDriver(orderId);
-                _driverAssignment._memoryCache.TryGetValue($"order:{orderId}", out GetDriverRequest driverRequest);
+                _driverAssignment._memoryCache.TryGetValue($"order:{orderId}", out GetDriverRequest? driverRequest);
                 if (userId == null)
                 {
                     if (driverRequest == null) continue;
-                    if(driverRequest.orderRequest.CreateAt - DateTimeOffset.UtcNow > TimeSpan.FromMinutes(5))
+                    //Debug.WriteLine(driverRequest.orderRequest.CreateAt - DateTimeOffset.UtcNow);
+                    if(DateTimeOffset.UtcNow-driverRequest.orderRequest.CreateAt  > TimeSpan.FromMinutes(4))
                     {
-                        _hubContext.Clients.Group($"order:{orderId}").SendAsync("CancelOrder", orderId, "Свободных водителей пока нет", stoppingToken);
+                        await _hubContext.Clients.Group($"order:{orderId}").SendAsync("CancelOrder", orderId,
+                            "Свободных машин не нашлось",
+                            "Рядом сейчас нет доступных водителей. Попробуйте заказать снова через пару минут", stoppingToken);
                         continue;
                     }
-                    else if(driverRequest.orderRequest.CreateAt - DateTimeOffset.UtcNow > TimeSpan.FromMinutes(2))
+                    else if(DateTimeOffset.UtcNow - driverRequest.orderRequest.CreateAt  > TimeSpan.FromMinutes(2))
                     {
                         //var _context = scope.ServiceProvider.GetRequiredService<TaxiBaseContext>();
                         //var UserClient = await _context.Users.FirstOrDefaultAsync(u => u.ClientProfile.Id == driverRequest.orderRequest.ClientId);
-                        _hubContext.Clients.Group($"order:{orderId}").SendAsync("OrderDelayed", "Водителей рядом сейчас мало, но мы продолжаем искать...", stoppingToken);
+                        await _hubContext.Clients.Group($"order:{orderId}").SendAsync("OrderDelayed", "Водителей рядом сейчас мало, но мы продолжаем искать...", stoppingToken);
                         //continue;
                     }
                         _ = RetryLaterOrderAsync(orderId, TimeSpan.FromSeconds(2), stoppingToken);
@@ -63,7 +66,7 @@ namespace Taxi.API.Server.Services
                 //_driverAssignment.SetDriverStatus(userId.Value, DriverStatus.Offered);
 
 
-                _hubContext.Clients.User(userId.ToString()).SendAsync("NewOrder", driverRequest, stoppingToken);
+                await _hubContext.Clients.User(userId.ToString()).SendAsync("NewOrder", driverRequest, stoppingToken);
 
                 await DispatchOrderAsync(orderId, userId.Value, TimeSpan.FromSeconds(6), stoppingToken);
             }

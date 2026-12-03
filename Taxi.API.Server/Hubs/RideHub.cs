@@ -41,38 +41,41 @@ namespace Taxi.API.Server.Hubs
 
         public async Task TakeOrder(int orderId, RoutePoint pointDriver)
         {
+            if (!int.TryParse(Context.UserIdentifier, out int userId)) return;
+            
             var order = await _context.Orders.FirstOrDefaultAsync(o=>o.Id == orderId);
-            if (order.CancelledAt != null) { 
-                        await Clients.Client(Context.ConnectionId).TimeIsUp();
+            
+            if (order.CancelledAt != null) {
+                _driverAssignment.TryClearOfferDriverStatus(orderId, userId);
+                await Clients.Client(Context.ConnectionId).TimeIsUp();
                 return;
             }
             if (order?.DriverId == null)
             {
-                if (int.TryParse(Context.UserIdentifier, out int userId))
+                var user = await _context.Users.Include(d => d.DriverProfile).FirstOrDefaultAsync(u => u.Id == userId);
+                order.DriverId = user.DriverProfile.Id;
+
+                if (!_driverAssignment._cache._activeDriversIds.TryGetValue(user.Id, out var driverState)
+                    || driverState.Status != DriverStatus.Offered || driverState.OfferOrderId != orderId)
                 {
-                    var user = await _context.Users.Include(d=>d.DriverProfile).FirstOrDefaultAsync(u => u.Id == userId);
-                    order.DriverId = user.DriverProfile.Id;
-
-                    if (!_driverAssignment._cache._activeDriversIds.TryGetValue(user.Id, out var driverState) 
-                        || driverState.Status != DriverStatus.Offered || driverState.OfferOrderId != orderId)
-                    {
-                        return;
-                    }
-                    if (driverState.OfferExpiresAt <= DateTimeOffset.UtcNow)
-                    {
-                        await Clients.Client(Context.ConnectionId).TimeIsUp();
-                        return;
-                    }
-
-                    await _context.SaveChangesAsync();
-                    var groupName = $"order:{orderId}";
-
-                    _driverAssignment.SetDriverStatus(userId, DriverStatus.Busy);
-
-                    await AddToGroup(groupName);
-                    await SendClientAcceptOrder(orderId, order.DriverId ?? 0, pointDriver);
-                    await Clients.Client(Context.ConnectionId).OrderAssigned();
+                    return;
                 }
+                if (driverState.OfferExpiresAt <= DateTimeOffset.UtcNow)
+                {
+                    _driverAssignment.TryClearOfferDriverStatus(orderId, driverState.UserId);
+                    await Clients.Client(Context.ConnectionId).TimeIsUp();
+                    return;
+                }
+
+                await _context.SaveChangesAsync();
+                var groupName = $"order:{orderId}";
+
+                _driverAssignment.SetDriverStatus(userId, DriverStatus.Busy);
+
+                await AddToGroup(groupName);
+                await SendClientAcceptOrder(orderId, order.DriverId ?? 0, pointDriver);
+                await Clients.Client(Context.ConnectionId).OrderAssigned();
+
             }
         }
 
@@ -87,14 +90,15 @@ namespace Taxi.API.Server.Hubs
                 userId
                 );
 
-            var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == orderID);
+            var order = await _context.Orders.Include(d=>d.Driver).FirstOrDefaultAsync(o => o.Id == orderID);
             if (order != null)
             {
                 order.CancelledAt = DateTime.Now;
                 await _context.SaveChangesAsync();
             }
             var d = Groups;
-            _driverAssignment.SetDriverStatus(userId, DriverStatus.Free);
+            if (order.DriverId != null)
+                _driverAssignment.SetDriverStatus(order.Driver.UserId, DriverStatus.Free);
 
             await Clients.OthersInGroup(groupname).CancelOrder(orderID);
             await RemoveFromGroup(groupname);
@@ -157,6 +161,7 @@ namespace Taxi.API.Server.Hubs
 
         public void UpdateStatusDriver()
         {
+            _logger.LogInformation("UpdateStatusDriver | {UserID}", Context.UserIdentifier);
             _driverAssignment.UpdateStatusDriver(int.Parse(Context.UserIdentifier));   
         }
 
