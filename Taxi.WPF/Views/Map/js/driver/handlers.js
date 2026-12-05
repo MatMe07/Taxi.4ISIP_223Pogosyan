@@ -31,18 +31,18 @@ onHostMessage('tryToOnline', payload => {
     driverIsAllowed = payload.isAllowed;
     messageIsAllowed = payload.message;
 });
-onHostMessage('notifyCancelOrder', payload => { //orderId
+onHostMessage('notifyCancelOrder', payload => {
     // console.info(payload);
     closeModalCancel(true);
     order = new Order();
     toClientRoute = new RouteInfo();
 });
-onHostMessage('orderAssigned', payload => { //orderId
+onHostMessage('orderAssigned', payload => {
     // console.info(payload);
     setDriverState(DRIVER_STATE.TO_CLIENT);
 });
 
-onHostMessage('timeIsUp', payload => { //orderId
+onHostMessage('timeIsUp', payload => { 
     // console.info(payload);
     // setDriverState(DRIVER_STATE.TO_CLIENT);
     setDriverState(DRIVER_STATE.WAITING);

@@ -1,4 +1,4 @@
-async function applyPoint(markerType, coords, isZoom = true) {
+async function applyPoint(markerType, coords, isZoom = false) {
     await ymaps3.ready;
 
     const template = MarkerTemplate[markerType];
@@ -23,7 +23,7 @@ async function applyPoint(markerType, coords, isZoom = true) {
 
     map.addChild(markers[markerType]);
 
-    if (markerType === MarkerType.CLIENT_DEFAULT || isZoom) {
+    if (isZoom) {
         map.setLocation({
             center: coords,
             zoom: 16,

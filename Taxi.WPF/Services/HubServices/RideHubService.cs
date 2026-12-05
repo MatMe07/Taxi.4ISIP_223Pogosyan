@@ -53,6 +53,10 @@ namespace Taxi.WPF.Services.HubServices
         {
             await _hubConnection.InvokeAsync("TakeOrder", orderId, driverPoint);
         }
+        public async Task ArrivedToClient(int orderId)
+        {
+            await _hubConnection.InvokeAsync("ArrivedToClient", orderId);
+        }
         public async Task CancelOrderAsync(int orderId)
         {
             await _hubConnection.InvokeAsync("CancelOrderAsync", orderId);

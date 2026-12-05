@@ -13,6 +13,7 @@ async function initMap() {
                 center: [37.588144, 55.733842],
                 zoom: 10
             },
+            margin: [100, 50, 50, 320] ,
             theme: theme
 
         }

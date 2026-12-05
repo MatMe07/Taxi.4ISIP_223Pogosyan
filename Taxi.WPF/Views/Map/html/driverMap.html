@@ -11,6 +11,7 @@
         var theme = params.get('theme');
         root.setAttribute('data-theme', theme);
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
     <script src="https://api-maps.yandex.ru/v3/?apikey=6cedb00d-4db3-4244-a76b-ada1d1945685&lang=ru_RU"></script>
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <link rel="stylesheet" href="../css/base.css">
@@ -48,7 +49,7 @@
                 <span class="driver-status__text" id="driver-status-text">Занят</span>
             </div>
 
-            <section id="lineCard" class="driver-card line-card" aria-hidden="true">
+            <section id="lineCard" class="driver-card line-card">
                 <div class="boxBtn-confirm">
                     <button id="line-btn" class="btn-confirm offline" type="button" aria-pressed="false">
                         <span>На линию</span>
@@ -57,7 +58,7 @@
                 <!-- <p class="hold-hint" id="line-hint">Удерживайте, чтобы выйти на линию</p> -->
             </section>
 
-            <section id="offerCard" class="driver-card offer-card" aria-hidden="false">
+            <section id="offerCard" class="driver-card offer-card" >
                 <div class="offer-head">
                     <!-- <div> -->
                     <span class="offer-subtitle">1.2 км · 4 мин</span>
@@ -100,7 +101,7 @@
                 </div>
             </section>
 
-            <section id="activeOrderCard" class="driver-card active-order-card" aria-hidden="true">
+            <section id="activeOrderCard" class="driver-card active-order-card" >
                 <div class="active-order-head">
                     <span class="active-order-status" id="order-status-text">В пути к клиенту</span>
                     <span class="offer-price">245 ₽</span>
@@ -174,7 +175,7 @@
                 </div>
             </section>
 
-            <section id="completedCard" class="driver-card completed-card" aria-hidden="true">
+            <section id="completedCard" class="driver-card completed-card" >
                 <div class="completed-head">
                     <div class="completed-icon">
                         <span class="material-icons">check</span>
@@ -201,7 +202,7 @@
                 </button>
             </section>
 
-            <section id="canceledCard" class="driver-card canceled-card" aria-hidden="true">
+            <section id="canceledCard" class="driver-card canceled-card">
                 <div class="canceled-head">
                     <div class="canceled-icon">
                         <span class="material-icons">close</span>

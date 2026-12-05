@@ -1,4 +1,4 @@
-async function setPoint(who, which, lat, lon, address) { 
+async function setPoint(who, which, lat, lon, address, isZoom = false) {
     await ymaps3.ready;
 
     if (which !== 'from' && which !== 'to') {
@@ -23,13 +23,32 @@ async function setPoint(who, which, lat, lon, address) {
     }
     let markerType;
     console.info("\n\nwho = ", who, "\n\n");
-    if (who === 'client'){
-        markerType = which === 'from' ? MarkerType.CLIENT_DEFAULT : MarkerType.DESTINATION;
+
+    switch (clientState) {
+        case CLIENT_STATE.ORDER:
+            markerType = which === 'from' ? MarkerType.CLIENT_DEFAULT : MarkerType.DESTINATION;
+            break;
+
+        case CLIENT_STATE.WAITING:
+            markerType = MarkerType.CLIENT_WAITING;
+            break;
+
+        case CLIENT_STATE.DRIVER_COMING:
+            markerType = which === 'from' ? MarkerType.DRIVER_TO_CLIENT : MarkerType.CLIENT_WAITING;
+            break;
+
+        case CLIENT_STATE.DRIVER_ARRIVED:
+            markerType = which === 'from' ? MarkerType.DRIVER_TO_CLIENT : MarkerType.CLIENT_WAITING;
+            break;
+        case CLIENT_STATE.IN_TRIP:
+            markerType = which === 'from' ? MarkerType.DRIVER_TO_CLIENT : MarkerType.DESTINATION;
+            break;
+        default:
+            break;
     }
-    else{
-        markerType = which === 'from' ? MarkerType.DRIVER_TO_CLIENT : MarkerType.CLIENT_WAITING;
-    }
-    await applyPoint(markerType, [lon, lat]);
+
+    const shouldZoom = isZoom || (clientState === CLIENT_STATE.ORDER && which === 'from');
+    await applyPoint(markerType, [lon, lat], shouldZoom);
 };
 
 async function setAddressOtkuda(which, lat, lon, address) {
@@ -44,7 +63,7 @@ async function setAddressOtkuda(which, lat, lon, address) {
 
 
     const markerType = which === 'from' ? MarkerType.CLIENT_DEFAULT : MarkerType.DESTINATION;
-    await applyPoint(markerType, [lon, lat]);
+    await applyPoint(markerType, [lon, lat], markerType === MarkerType.CLIENT_DEFAULT);
 };
 
 function SetAllTariff(tariffs, routeInfo) {
@@ -112,9 +131,15 @@ onHostMessage('setClientState', payload => {
     setClientState(nextState);
 });
 
-onHostMessage('showRouteMain', async payload =>{
-    driverAddressRoute = RouteInfo.fromJSON(payload)
-    await showRoute(driverAddressRoute.coordinates);
+onHostMessage('showRouteMain', async payload => {
+    if (clientState !== CLIENT_STATE.DRIVER_COMING) return;
+
+    const route = RouteInfo.fromJSON(payload);
+    if (!route || !Array.isArray(route.coordinates) || route.coordinates.length < 2) return;
+
+    driverAddressRoute = route;
+    await showRoute(route.coordinates);
+    if (clientState !== CLIENT_STATE.DRIVER_COMING) return;
     setRouteInfo();
 });
 
@@ -122,11 +147,7 @@ onHostMessage('acceptOrder', async payload => {
     // console.info(payload);
 
     const addressDriver = Address.fromJSON(payload.addressDriver);
-
-    SendClientAcceptOrder = {
-        ...payload,
-        addressDriver,
-    };
+    SendClientAcceptOrder = { ...payload, addressDriver, };
     CurrentOrder = payload.orderId;
 
     await applyPoint(MarkerType.DRIVER_TO_CLIENT, addressDriver.coords);
@@ -136,5 +157,12 @@ onHostMessage('acceptOrder', async payload => {
 
 
 onHostMessage('notifyCancelOrder', payload => {
+    console.info('\n\n\n\n');
+    console.info(payload);
     applyOrderCanceled(payload || {});
+});
+
+onHostMessage('arrivedToClient', payload => {
+    // applyOrderCanceled(payload || {});
+    setClientState(CLIENT_STATE.DRIVER_ARRIVED);
 });

@@ -8,8 +8,6 @@ namespace Taxi.Core.SharedHub
 {
     public interface IGeneralContract
     {
-        Task JoinOrderGroup(string orderId);
-
         Task CancelOrder(int orderId, string title = "", string subtitle = ""); 
     }
 }

@@ -11,6 +11,6 @@ namespace Taxi.Core.SharedHub
     {
         //void ResponseNewOrder(bool isCreated, int orderId);
         Task AcceptOrder(SendClientAcceptOrder sendClientAccept);
-
+        Task ArrivedToClient();
     }
 }

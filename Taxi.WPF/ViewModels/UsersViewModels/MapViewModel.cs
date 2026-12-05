@@ -325,10 +325,6 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
             }
         }
 
-        public Task JoinOrderGroup(string orderId)
-        {
-            throw new NotImplementedException();
-        }
 
 
         public async Task SendClientDriverRouteAsync()
@@ -354,12 +350,29 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
             await Application.Current.Dispatcher.InvokeAsync(() =>
             {
                 if (!string.IsNullOrWhiteSpace(title))
+                {
                     CallJsAsync("notifyCancelOrder", new {orderId, title, subtitle });
+
+                }
                 else
-                    CallJsAsync("notifyCancelOrder", new { orderId, title= "Поездка отменена", subtitle = "Заказ отменён" });
+                {
+                    var message = new { orderId, title = "Поездка отменена", subtitle = "Заказ отменён" };
+                    Debug.WriteLine(message.title);
+
+                    CallJsAsync("notifyCancelOrder", message);
+
+                }
             });
             await hubConnect.RemoveFromGroupAsync(orderId);
 
+        }
+
+        public async Task ArrivedToClient()
+        {
+            await Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                CallJsAsync("arrivedToClient", new { });
+            });
         }
     }
 

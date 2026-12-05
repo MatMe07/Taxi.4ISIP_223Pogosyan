@@ -74,7 +74,7 @@ namespace Taxi.WPF.Services
             _cache.Set(
                 key: coordIs ? "userGeo" : address.ToLowerInvariant(),
                 value: result,
-                CacheExpiration
+                coordIs ? TimeSpan.FromMinutes(1) : CacheExpiration 
             );
             Debug.WriteLine($"[GeocodeAddressAsync:wpf]Кэшировал - {result}");
 

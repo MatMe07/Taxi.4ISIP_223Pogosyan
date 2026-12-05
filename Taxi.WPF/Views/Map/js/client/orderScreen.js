@@ -45,6 +45,7 @@ var zoomInterval;
 var secondsInterval;
 
 function init_WaitingScreen() {
+    stopWaitingAnimation();
     updateClock();
     secondsInterval = setInterval(updateClock, 1000);
 

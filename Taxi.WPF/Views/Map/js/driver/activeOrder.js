@@ -61,7 +61,7 @@ async function drawDriverRoute(stage) {
     //     return;
     // }
 
-    await showRoute(coordinates, [from.lon, from.lat], [to.lon, to.lat]);
+    await showRoute(coordinates);
     // if (token !== routeRenderToken) {
     //     removeDriverRoute();
     // }
@@ -137,7 +137,18 @@ function initActiveOrderControls() {
 
     driverElements.arriveBtn.addEventListener('click', () => {
         if (driverState === DRIVER_STATE.TO_CLIENT) {
-            setDriverState(DRIVER_STATE.AT_CLIENT);
+            const from = turf.point(driverAddress.coords);
+            const to = turf.point(order.request.addressOtkuda.coords);
+            const distance = turf.distance(from, to, { units: 'meters' });
+            console.info(distance);
+            if (distance <= 100){
+                postToHost({type: 'arrivedToClient'})
+                setDriverState(DRIVER_STATE.AT_CLIENT);
+
+            }
+            else{
+                ShowSnackbar(`До подачи: ${Math.round(distance)} м`)
+            }
         }
     });
 

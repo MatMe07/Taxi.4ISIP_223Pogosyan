@@ -203,45 +203,10 @@ namespace Taxi.API.Server.Hubs
         }
 
 
-        //public async Task CancelOrder()
-        //{
-        //    //Clients.Group("").
-        //}
-
-        public async Task GetDriver(int orderId)
+        public async Task ArrivedToClient(int orderId)
         {
-            Console.WriteLine($"[Сервер получил]: {orderId}");
-            //var order = await _context.Orders.FirstOrDefaultAsync(o=>o.Id ==  orderId);
-            //var clientDto = new ClientProfileDTO
-            //{
-            //    Id = order.ClientId,
-            //    DefaultPaymentMethodId = order.Client.DefaultPaymentMethodId,
-            //    DefaultPaymentMethodName = order.Client.DefaultPaymentMethod.Name,
-            //    Rating = order.Client.Rating,
-            //    CreatedAt = order.Client.CreatedAt,
-            //};
-            //var tariffDto = new TariffDTO
-            //{
-
-            //};
-            //await Clients.All.NewOrder(new OrderDTO
-            //{
-            //    Id  = orderId,
-            //    Client = clientDto,
-            //    Status = order.Status.Name,
-            //    Tariff = tariffDto,
-            //    OtkudaAddress = order.OtkudaAddress,
-            //    KudaAddress = order.KudaAddress,
-            //    PaymentMethod = order.PaymentMethod.Name,
-            //    PaymentAmount = order.PaymentAmount,
-            //    PaidAt = order.PaidAt,
-            //    CreatedAt = order.CreatedAt,
-            //    CancelledAt = order.CancelledAt,
-            //    CancelReason   = order.CancelReason,
-            //});
+            await Clients.OthersInGroup($"order:{orderId}").ArrivedToClient();
         }
-
-        
 
         public async Task AddToGroup(string groupName)
         {

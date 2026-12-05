@@ -2,6 +2,7 @@ const CLIENT_STATE = Object.freeze({
     ORDER: 'order',
     WAITING: 'waiting',
     DRIVER_COMING: 'driver-coming',
+    DRIVER_ARRIVED: 'driver-arrived',
     IN_TRIP: 'in-trip',
     ARRIVED: 'arrived',
     CANCELED: 'canceled'

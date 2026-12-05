@@ -149,6 +149,9 @@ function applyOrderCanceled(payload = {}) {
     showTariffsSkeleton();
     postToHost({ type: 'updateTariffs' });
     setClientState(CLIENT_STATE.CANCELED);
-    canceled_screen.querySelector('.canceled-title').textContent = payload.title;
-    canceled_screen.querySelector('.canceled-subtitle').textContent = payload.subtitle;
+    if (payload?.title != null){
+        canceled_screen.querySelector('.canceled-title').textContent = payload.title ;
+        canceled_screen.querySelector('.canceled-subtitle').textContent = payload.subtitle;
+
+    }
 }

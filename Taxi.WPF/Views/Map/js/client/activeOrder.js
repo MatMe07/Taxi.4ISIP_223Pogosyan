@@ -5,7 +5,7 @@ function renderDriverComingCard(){
     const data = SendClientAcceptOrder;
     const find = selector => card.querySelector(selector);
 
-    find('.timeToBe').textContent = `Через ~ приедет`;
+    find('.timeToBe').textContent = clientState === CLIENT_STATE.DRIVER_ARRIVED ? 'Водитель ждёт вас' : 'Через ~ приедет';
     find('.vehicleInfo').textContent = `${data.vehicleColor} ${data.vehicleModel}` ?? '';
     find('.vehicleNumber').textContent = data.vehicleNumber ?? '';
     find('.vehicleClassImg img').src = selectTariff.imgPath;
@@ -31,6 +31,7 @@ function renderDriverComingCard(){
 }
 
 function setRouteInfo(){
+    if (clientState !== CLIENT_STATE.DRIVER_COMING || !driverAddressRoute) return;
     clientElements.driverComingScreen.querySelector('.timeToBe').textContent = `Через ~${driverAddressRoute.durationMinutes} приедет`;
 }
 
@@ -47,6 +48,39 @@ function clearOrderRouteAndMarkers() {
     lastBounds = null;
 }
 
+function getDriverArrivedCoords() {
+    const marker = addressOtkudaCoord || addressUser;
+    if (marker && Number.isFinite(marker.lat) && Number.isFinite(marker.lon)) {
+        return [marker.lon, marker.lat];
+    }
+    const orderMarker = SendClientAcceptOrder?.orderRequest?.addressOtkuda;
+    if (orderMarker && Number.isFinite(orderMarker.lat) && Number.isFinite(orderMarker.lon)) 
+    {
+        return [orderMarker.lon, orderMarker.lat];
+    }
+    return null;
+}
+
+async function focusDriverArrivedOnMap() {
+    if (!map) return;
+
+
+
+    clearOrderRouteAndMarkers();
+
+    const coords = getDriverArrivedCoords();
+    if (!coords) return;
+
+    await applyPoint(MarkerType.CLIENT_DEFAULT, coords, false);
+
+    if (clientState !== CLIENT_STATE.DRIVER_ARRIVED) return;
+    map.setLocation({
+        center: coords,
+        zoom: 16,
+        duration: 600
+    });
+}
+
 function focusClientAfterCancel() {
     if (!map || !addressUser) return;
     map.setLocation({
@@ -56,9 +90,6 @@ function focusClientAfterCancel() {
     });
 }
 
-function removeRoute() {
-    clearOrderRouteAndMarkers();
-}
 
 function resetTransientOrderData() {
     CurrentOrder = null;
@@ -71,5 +102,9 @@ function updateORderState(nextState){
     if (nextState === CLIENT_STATE.DRIVER_COMING){
         renderDriverComingCard();
         postToHost({type: 'getDriverRoute'});
+    }
+    if (nextState === CLIENT_STATE.DRIVER_ARRIVED){
+        renderDriverComingCard();
+        focusDriverArrivedOnMap();
     }
 }

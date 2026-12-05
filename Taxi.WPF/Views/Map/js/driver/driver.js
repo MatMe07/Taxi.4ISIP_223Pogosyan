@@ -32,7 +32,7 @@ function successHandler(position) {
     // console.log("Широта: ", position.coords.latitude);
     // console.log("Долгота: ", position.coords.longitude);
     // console.info(addressOtkudaCoord);
-    driverAddress = new Address(55.947873, 37.297934, "driver address");
+    driverAddress = new Address(55.944163, 37.316565, "driver address");
     // driverAddress = new Address(position.coords.latitude, position.coords.longitude, "driver address");
     // console.info("\n\ndriverAddress");
     // console.info(driverAddress);
