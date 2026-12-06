@@ -38,7 +38,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
 
         private RoutePoint _from;
         private RoutePoint _to;
-        private RouteInfo _routeInfeFromTo;
+        private RouteInfo _routeInfoFromTo;
         private SendClientAcceptOrder _sendClientAcceptOrder;
         //private RouteData _routeData;
 
@@ -57,7 +57,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
             TypeRoute = Environment.GetEnvironmentVariable("TypeRoute");    
             _from = new RoutePoint();
             _to = new RoutePoint();
-            _routeInfeFromTo = new();
+            _routeInfoFromTo = new();
             AppSettings.Instance.PropertyChanged += OnAppSettingsChanged;
 
             hubConnect.BindingAllMethodsInInterface<IClientContract>(this);
@@ -80,7 +80,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
 
         public async Task<IEnumerable<TariffDTO>> GetTariffDTOs()
         {
-            return await tariffService.GetAllTariffsAsync(_routeInfeFromTo, _to.Lat!= 0.0); 
+            return await tariffService.GetAllTariffsAsync(_routeInfoFromTo, _to.Lat!= 0.0); 
         }
 
         private async Task UpdateTariff()
@@ -89,7 +89,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
             var messageData = new
             {
                 tariffs = tariffs_.ToList(),
-                routeInfo = _routeInfeFromTo
+                routeInfo = _routeInfoFromTo
             };
             CallJsAsync("updateTariff", messageData);
 
@@ -117,7 +117,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
                 Lon = point.Lon,
                 Address = point.Address,
                 tariffs = tariffs_.ToList(),
-                routeInfo = _routeInfeFromTo
+                routeInfo = _routeInfoFromTo
             };
             //var jsArgs = $"{JsHelper.JsStr(which)},{JsHelper.JsNum(point.Lat)},{JsHelper.JsNum(point.Lon)},{JsHelper.JsStr(point.Address)}";
             CallJsAsync( "setPoint", messageData);
@@ -208,7 +208,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
                 _to,
                 paymentId,
                 paymentAmount,
-                _routeInfeFromTo
+                _routeInfoFromTo
                 );
 
             if ( isCreated )
@@ -264,16 +264,16 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
 
         private async Task UpdateRouteAsync()
         {
-            _routeInfeFromTo = await GetRoutFromTo(_from, _to);
+            _routeInfoFromTo = await GetRoutFromTo(_from, _to);
 
             var tariffs_ = await GetTariffDTOs();
             var routeData = new
             {
-                _routeInfeFromTo.Coordinates,
+                _routeInfoFromTo.Coordinates,
                 StartPoint = new[] { _from.Lat, _from.Lon },
                 EndPoint = new[] { _to.Lat, _to.Lon },
                 tariffs = tariffs_.ToList(),
-                routeInfo = _routeInfeFromTo
+                routeInfo = _routeInfoFromTo
             };
 
             CallJsAsync("showRoute", routeData);
@@ -372,6 +372,23 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
             await Application.Current.Dispatcher.InvokeAsync(() =>
             {
                 CallJsAsync("arrivedToClient", new { });
+            });
+        }
+
+        public async Task SendRouteInfoFromTo(int orderID, RouteInfo routeInfo)
+        {
+            
+            await Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                CallJsAsync("showRouteMain", routeInfo);
+            });
+        }
+
+        public async Task StartTripAsync()
+        {
+            await Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                CallJsAsync("startTrip", new { });
             });
         }
     }

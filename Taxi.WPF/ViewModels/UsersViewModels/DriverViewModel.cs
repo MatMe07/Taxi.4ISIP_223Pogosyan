@@ -120,15 +120,31 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
                 case "arrivedToClient":
                     if (_request == null) break;
                     await hubConnect.ArrivedToClient(_request.OrderId);
+                    await GetRouteToKuda();
                     break;
                 case "getRouteToKuda":
                     {
-                        if (_request == null) break;
-                        await UpdateRouteAsync(_request.orderRequest.AddressKuda);
-                        CallJsAsync("routeToKuda", _routeInfoDriverToPoint);
+                        await GetRouteToKuda();
+                        break;
+                    }
+                case "startTrip":
+                    {
+                        await StartTripAsync();
                         break;
                     }
             }
+        }
+        private async Task StartTripAsync()
+        {
+            await hubConnect.StartTripAsync(_request.OrderId);
+        }
+        private async Task GetRouteToKuda()
+        {
+            if (_request == null) return;
+            await UpdateRouteAsync(_request.orderRequest.AddressKuda);
+
+            await hubConnect.SendRouteInfoFromTo(_request.OrderId, _routeInfoDriverToPoint);
+            CallJsAsync("routeToKuda", new { routeInfo = _routeInfoDriverToPoint });
         }
         private async Task CancelOrderAsync(int orderId)
         {
@@ -180,6 +196,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
             _request = request;
             //string js = JsonSerializer.Serialize(request, JsHelper.JsonOptions);
             //Debug.WriteLine(js);
+
             await UpdateRouteAsync(_request.orderRequest.AddressOtkuda);
 
             var messageData = new

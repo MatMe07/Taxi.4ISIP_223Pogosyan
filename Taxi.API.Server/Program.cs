@@ -72,7 +72,7 @@ builder.Services.AddHttpClient<RoutingService>();
 builder.Services.AddTransient<CaptchaService>();
 
 
-builder.Services.AddMemoryCache();
+builder.Services.AddMemoryCache(opt => { opt.SizeLimit = 100000; });
 builder.Services.AddSingleton<MemoryCache>();
 
 

@@ -190,6 +190,20 @@ namespace Taxi.API.Server.Hubs
 
         }
 
+        public async Task StartTripAsync(int orderId)
+        {
+            var groupName = $"order:{orderId}";
+
+            await Clients.Group(groupName).StartTripAsync();
+
+        }
+
+        public async Task SendRouteInfoFromTo(int orderId, RouteInfo routeInfo)
+        {
+            var groupName = $"order:{orderId}";
+            await Clients.Group(groupName).SendRouteInfoFromTo(orderId, routeInfo);
+        }
+
         public override async Task OnDisconnectedAsync(Exception? exception)
         {
             _logger.LogInformation(

@@ -14,7 +14,7 @@ namespace Taxi.API.Server.Services
         public readonly MemoryCache _cache = cache;
         public readonly IMemoryCache _memoryCache = memoryCache;
 
-        public async Task<int> GetFreeDriver(int orderId)
+        public async Task<int> GetFreeDriver(int orderId, string tarriffName)
         {
             //var cacheKey = $"CancelingDrivers:{orderId}";
 
@@ -28,7 +28,9 @@ namespace Taxi.API.Server.Services
             //    && dr.Waybills.Any(w => w.ReturnTime == null && w.StartedAt.AddHours(24) > DateTime.UtcNow)
             //    && !dr.Orders.Any(o => o.Poezdkas.Any(p => p.FinishedAt == null) || o.StatusId == 2 || o.StatusId == 3)
             //).OrderByDescending(dr => dr.Rating).Select(dr => dr.Id).ToList();
-            var userIds = await _context.DriverProfiles.Where(d => activeUserIds.Contains(d.UserId)).OrderByDescending(d => d.Rating).Select(d => d.UserId).ToListAsync();
+            var userIds = await _context.DriverProfiles.Include(w=>w.Waybills).ThenInclude(c=>c.Vehicle).ThenInclude(c=>c.Class).Where(d => activeUserIds.Contains(d.UserId)
+            && d.Waybills.FirstOrDefault(w => w.ReturnTime == null).Vehicle.Class.Name == tarriffName
+            ).OrderByDescending(d => d.Rating).Select(d => d.UserId).ToListAsync();
 
             var skippedDrivers = GetSkippedDrivers(orderId);
             var NotskippedDrivers = GetSkippedDrivers(orderId, 0);
@@ -56,11 +58,11 @@ namespace Taxi.API.Server.Services
 
         }
 
-        public async Task<int?> FindAndLockDriver(int orderId)
+        public async Task<int?> FindAndLockDriver(int orderId, string tarriffName)
         {
             int userId;
 
-            userId = await GetFreeDriver(orderId);
+            userId = await GetFreeDriver(orderId, tarriffName);
 
             if (userId == 0) return null;
 

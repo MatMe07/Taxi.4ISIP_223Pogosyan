@@ -37,11 +37,19 @@ onHostMessage('notifyCancelOrder', payload => {
     order = new Order();
     toClientRoute = new RouteInfo();
 });
+
 onHostMessage('orderAssigned', payload => {
     // console.info(payload);
     setDriverState(DRIVER_STATE.TO_CLIENT);
 });
-
+onHostMessage('routeToKuda', payload => {
+    console.info("\n\nrouteToKuda\n");
+    console.info(payload);
+    // console.info(payload);
+    // setDriverState(DRIVER_STATE.TO_CLIENT);
+    order.request.routeInfo = RouteInfo.fromJSON(payload.routeInfo);
+    setDriverState(DRIVER_STATE.AT_CLIENT);
+});
 onHostMessage('timeIsUp', payload => { 
     // console.info(payload);
     // setDriverState(DRIVER_STATE.TO_CLIENT);

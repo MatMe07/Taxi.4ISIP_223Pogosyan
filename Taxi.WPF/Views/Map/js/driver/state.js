@@ -86,11 +86,8 @@ function setDriverState(nextState) {
         postToHost({type:"driverToOnline", status:driverStatusOnline.toString()})
     }
 
-    driverElements.statusText.textContent = isOffline
-        ? 'Занят'
-        : isWaiting
-            ? 'На линии'
-            : '';
+    driverElements.statusText.textContent = isOffline ? 'Занят' :
+                                        isWaiting ? 'На линии' : '';
 
     updateORderState(nextState);
     updateOrderStatusText(nextState);

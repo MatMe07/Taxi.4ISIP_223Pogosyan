@@ -39,8 +39,9 @@ namespace Taxi.API.Server.Services
                 using var scope = _serviceScopeFactory.CreateScope();
                 var _driverAssignment = scope.ServiceProvider.GetRequiredService<DriverAssignmentService>();
 
-                var userId = await _driverAssignment.FindAndLockDriver(orderId);
                 _driverAssignment._memoryCache.TryGetValue($"order:{orderId}", out GetDriverRequest? driverRequest);
+                if (driverRequest == null) continue;
+                var userId = await _driverAssignment.FindAndLockDriver(orderId, driverRequest.TariffName);
                 if (userId == null)
                 {
                     if (driverRequest == null) continue;

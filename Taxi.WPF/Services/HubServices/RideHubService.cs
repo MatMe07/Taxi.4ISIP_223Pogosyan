@@ -36,34 +36,60 @@ namespace Taxi.WPF.Services.HubServices
 
         public async Task GetDriver(int orderId)
         {
-            await _hubConnection.InvokeAsync("GetDriver",  orderId);
+            if (_hubConnection.State == HubConnectionState.Connected)
+                await _hubConnection.InvokeAsync("GetDriver",  orderId);
         }
 
         public async Task AddToGroupAsync(int orderId)
         {
-            await _hubConnection.InvokeAsync("AddToGroup", $"order:{orderId}");
+            if (_hubConnection.State == HubConnectionState.Connected)
+
+                await _hubConnection.InvokeAsync("AddToGroup", $"order:{orderId}");
         }
         public async Task RemoveFromGroupAsync(int orderId)
         {
-            await _hubConnection.InvokeAsync("RemoveFromGroup", $"order:{orderId}");
+            if (_hubConnection.State == HubConnectionState.Connected)
+
+                await _hubConnection.InvokeAsync("RemoveFromGroup", $"order:{orderId}");
         }
 
 
         public async Task takeOrder(int orderId, RoutePoint driverPoint)
         {
-            await _hubConnection.InvokeAsync("TakeOrder", orderId, driverPoint);
+            if (_hubConnection.State == HubConnectionState.Connected)
+
+                await _hubConnection.InvokeAsync("TakeOrder", orderId, driverPoint);
+        }
+        public async Task StartTripAsync(int orderId)
+        {
+            if (_hubConnection.State == HubConnectionState.Connected)
+
+                await _hubConnection.InvokeAsync("StartTripAsync", orderId);
+
         }
         public async Task ArrivedToClient(int orderId)
         {
-            await _hubConnection.InvokeAsync("ArrivedToClient", orderId);
+            if (_hubConnection.State == HubConnectionState.Connected)
+
+                await _hubConnection.InvokeAsync("ArrivedToClient", orderId);
         }
         public async Task CancelOrderAsync(int orderId)
         {
-            await _hubConnection.InvokeAsync("CancelOrderAsync", orderId);
+            if (_hubConnection.State == HubConnectionState.Connected)
+
+                await _hubConnection.InvokeAsync("CancelOrderAsync", orderId);
         }
         public async Task SkipOrderAsync(int orderId, byte isSkipDriver)
         {
-            await _hubConnection.InvokeAsync("SkipOrderAsync", orderId, isSkipDriver);
+            if (_hubConnection.State == HubConnectionState.Connected)
+
+                await _hubConnection.InvokeAsync("SkipOrderAsync", orderId, isSkipDriver);
+        }
+        public async Task SendRouteInfoFromTo(int orderId, RouteInfo routeInfo)
+        {
+            if (_hubConnection.State == HubConnectionState.Connected)
+
+                await _hubConnection.InvokeAsync("SendRouteInfoFromTo", orderId, routeInfo);
         }
 
 

@@ -137,7 +137,12 @@ class RouteInfo {
   get durationMinutes() {
     return Math.ceil(this.durationSeconds / 60);
   }
-
+    get durationDisplay() {
+    if (this.durationMinutes >= 60) {
+        return `${this.durationHours} ч`;
+    }
+    return `${this.durationMinutes} мин`;
+    }
   get distanceDisplay(){
     // const km = Math.floor(this.distanceMeters / 1000);
     // const meters = Math.trunc(this.distanceMeters % 1000);

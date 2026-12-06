@@ -76,7 +76,9 @@ namespace Taxi
         {
             var now = DateTimeOffset.UtcNow;
 
-            var snapshot = _cache.Where(kv => !_expiry.TryGetValue(kv.Key, out var e) || e is null || e > now).Select(kv => 
+            var snapshot = _cache
+                .Where(kv=> !kv.Key.StartsWith("route:"))
+                .Where(kv => !_expiry.TryGetValue(kv.Key, out var e) || e is null || e > now).Select(kv => 
                 new CacheEntry
                 {
                     Key = kv.Key,

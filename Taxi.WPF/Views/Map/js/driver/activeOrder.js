@@ -1,6 +1,6 @@
 let routeRenderToken = 0;
 
-function removeDriverRoute() {
+function removeDriverRoute(isZoom = true) {
     if (!map) return;
 
     if (routeLine) {
@@ -9,11 +9,14 @@ function removeDriverRoute() {
     }
     removeMarker(MarkerType.DESTINATION);
     removeMarker(MarkerType.CLIENT_WAITING);
-    map.setLocation({
-        center: [driverAddress.lon, driverAddress.lat],
-        zoom: 16,
-        duration: 800
-    });
+    if (isZoom){
+        map.setLocation({
+            center: [driverAddress.lon, driverAddress.lat],
+            zoom: 16,
+            duration: 800
+        });
+
+    }
 }
 
 function clearDriverRoute() {
@@ -25,11 +28,11 @@ async function drawDriverRoute(stage) {
     if (!map) return;
 
     const isTrip = stage === 'in-trip';
-    let from = null
-    let to = null
-    let coordinates = null
-    if (isTrip) {
-        from = order.request.addressOtkuda;
+    let from = null;
+    let to = null;
+    let coordinates = null;
+    if (isTrip || driverState === DRIVER_STATE.AT_CLIENT) {
+        from = driverAddress;
         to = order.request.addressKuda;
         coordinates = order.request.routeInfo.coordinates;
     }
@@ -38,33 +41,11 @@ async function drawDriverRoute(stage) {
         to = toClientRoute.addressKuda;
         coordinates = toClientRoute.coordinates;
     }
-    // from = isTrip ? DEMO_ORDER.pickup : DEMO_ORDER.driver;
-    // to = isTrip ? DEMO_ORDER.dropoff : DEMO_ORDER.pickup;
-    // coordinates = isTrip ? DEMO_ORDER.tripRoute : DEMO_ORDER.toClientRoute;
-    // console.info("trip = " + isTrip);
-    // console.info("from = ");
-    // console.info(from);
-    // console.info("to = ");
-    // console.info(to);
-
     removeDriverRoute();
 
-    // await applyPoint(MarkerType.CLIENT_DEFAULT, [from.lon, from.lat]);
-    // if (token !== routeRenderToken) {
-    //     removeDriverRoute();
-    //     return;
-    // }
-
     await applyPoint(isTrip ? MarkerType.DESTINATION : MarkerType.CLIENT_WAITING, [to.lon, to.lat]);
-    // if (token !== routeRenderToken) {
-    //     removeDriverRoute();
-    //     return;
-    // }
 
     await showRoute(coordinates);
-    // if (token !== routeRenderToken) {
-    //     removeDriverRoute();
-    // }
 }
 
 function updateRouteForState(nextState) {
@@ -143,8 +124,7 @@ function initActiveOrderControls() {
             console.info(distance);
             if (distance <= 100){
                 postToHost({type: 'arrivedToClient'})
-                setDriverState(DRIVER_STATE.AT_CLIENT);
-
+                // setDriverState(DRIVER_STATE.AT_CLIENT);
             }
             else{
                 ShowSnackbar(`До подачи: ${Math.round(distance)} м`)
@@ -155,6 +135,7 @@ function initActiveOrderControls() {
 
     driverElements.startBtn.addEventListener('click', () => {
         if (driverState === DRIVER_STATE.AT_CLIENT) {
+            postToHost({type: 'startTrip'});
             setDriverState(DRIVER_STATE.IN_TRIP);
         }
     });

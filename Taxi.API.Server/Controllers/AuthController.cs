@@ -223,7 +223,7 @@ namespace Taxi.API.Server.Controllers
         private void PLUSFailed(string key, ref int current)
         {
             current++;
-            var cacheOptions = new MemoryCacheEntryOptions().SetAbsoluteExpiration(TimeSpan.FromMinutes(10));
+            var cacheOptions = new MemoryCacheEntryOptions { Size = 1 }.SetAbsoluteExpiration(TimeSpan.FromMinutes(10));
             _cache.Set(key, current, cacheOptions);
         }
 
@@ -232,7 +232,8 @@ namespace Taxi.API.Server.Controllers
             var guid = Guid.NewGuid();
             var text = captchaService.CaptchaGen(login);
             var img = captchaService.GenImageBase64(text);
-            _cache.Set(guid.ToString(), text, TimeSpan.FromMinutes(5));
+
+            _cache.Set(guid.ToString(), text, new MemoryCacheEntryOptions { SlidingExpiration = TimeSpan.FromMinutes(5), Size = 1 });
             return (guid, img);
         }
 

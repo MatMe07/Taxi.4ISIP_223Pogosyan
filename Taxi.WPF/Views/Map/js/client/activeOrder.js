@@ -30,6 +30,36 @@ function renderDriverComingCard(){
         : '';
 }
 
+function renderInTripCard(){
+    if (!in_trip_screen || !SendClientAcceptOrder) return;
+
+    const data = SendClientAcceptOrder;
+    const find = selector => in_trip_screen.querySelector(selector);
+
+    find('.timeToBe').textContent = `Осталось ехать ~${driverAddressRoute.durationDisplay}`;
+    find('.vehicleInfo').textContent = `${data.vehicleColor} ${data.vehicleModel}` ?? '';
+    find('.vehicleNumber').textContent = data.vehicleNumber ?? '';
+    find('.vehicleClassImg img').src = selectTariff.imgPath;
+    const driverName = data.driverName ?? '';
+    find('.driver-avatar').textContent = driverName[0]?.toUpperCase() ?? '';
+    find('.driver-name').textContent = driverName;
+    find('.driver-rating').textContent = data.ratingDriver != null
+        ? Number(data.ratingDriver).toFixed(2).replace('.', ',')
+        : '';
+    find('.totalPoezdki').textContent = ` · ${data.driverPoezdok ?? 0} поездок`;
+
+    find('.offer-price').textContent = `${Math.trunc(selectTariff.price)} ₽`;
+    find('#search1Waiting').value = addressOtkuda ?? '';
+    find('#search2Waiting').value = addressKuda ?? '';
+
+    const paymentMethod = PaymentMethodList.find(p => p.id == selectedPaymentMethod);
+    find('.coming-paymentMethod').innerHTML = paymentMethod
+        ? `<div class="payment-info">
+            <img src="${paymentMethod.pathIcon}" alt="${paymentMethod.name}" class="payment-icon">
+            <span class="payment-name">${paymentMethod.name}</span>
+        </div>`
+        : '';
+}
 function setRouteInfo(){
     if (clientState !== CLIENT_STATE.DRIVER_COMING || !driverAddressRoute) return;
     clientElements.driverComingScreen.querySelector('.timeToBe').textContent = `Через ~${driverAddressRoute.durationMinutes} приедет`;
@@ -50,7 +80,7 @@ function clearOrderRouteAndMarkers() {
 
 function getDriverArrivedCoords() {
     const marker = addressOtkudaCoord || addressUser;
-    if (marker && Number.isFinite(marker.lat) && Number.isFinite(marker.lon)) {
+    if (marker ) {
         return [marker.lon, marker.lat];
     }
     const orderMarker = SendClientAcceptOrder?.orderRequest?.addressOtkuda;
@@ -63,22 +93,14 @@ function getDriverArrivedCoords() {
 
 async function focusDriverArrivedOnMap() {
     if (!map) return;
-
-
-
     clearOrderRouteAndMarkers();
 
-    const coords = getDriverArrivedCoords();
+    let coords = getDriverArrivedCoords();
     if (!coords) return;
 
-    await applyPoint(MarkerType.CLIENT_DEFAULT, coords, false);
-
-    if (clientState !== CLIENT_STATE.DRIVER_ARRIVED) return;
-    map.setLocation({
-        center: coords,
-        zoom: 16,
-        duration: 600
-    });
+    await applyPoint(MarkerType.CLIENT_DEFAULT, coords, true);
+    coords = SendClientAcceptOrder.addressDriver.coords;
+    await applyPoint(MarkerType.DRIVER_TO_CLIENT, coords);
 }
 
 function focusClientAfterCancel() {
@@ -103,8 +125,11 @@ function updateORderState(nextState){
         renderDriverComingCard();
         postToHost({type: 'getDriverRoute'});
     }
-    if (nextState === CLIENT_STATE.DRIVER_ARRIVED){
+    else if (nextState === CLIENT_STATE.DRIVER_ARRIVED){
         renderDriverComingCard();
         focusDriverArrivedOnMap();
+    }
+    else if (nextState === CLIENT_STATE.IN_TRIP){
+        renderInTripCard();
     }
 }

@@ -61,8 +61,9 @@ namespace Taxi.WPF.Services
             if (!IsValidPoint(from) || !IsValidPoint(to))
                 throw new ArgumentException("Не заданы обе точки маршрута");
 
-            string waypoints = string.Join("|", FormatCoord(from), FormatCoord(to));
-            string cacheKey = $"route:{waypoints}".ToLowerInvariant();
+            //string waypoints = string.Join("|", FormatCoord(from), FormatCoord(to));
+            string cacheKey = string.Create(CultureInfo.InvariantCulture, $"route:{from.Lat:0.#####},{from.Lon:0.#####}|{to.Lat:0.#####},{to.Lon:0.#####}");
+
 
             if (_cache.TryGet(cacheKey, out RouteInfo cachedResult))
             {

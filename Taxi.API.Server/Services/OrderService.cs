@@ -34,8 +34,9 @@ namespace Taxi.API.Server.Services
                 TariffName = tariffName,
                 orderRequest = orderRequest
             };
+
             var ttl = TimeSpan.FromSeconds(orderRequest.RouteInfo.DurationSeconds) + TimeSpan.FromHours(1);
-            _cache.Set($"order:{orderId}", driverRequest, ttl);
+            _cache.Set($"order:{orderId}", driverRequest, new MemoryCacheEntryOptions { Size = driverRequest.orderRequest.RouteInfo.Coordinates.Count, SlidingExpiration = ttl });
 
             //int driverId = GetFreeDriver(orderId);
             //var user = await _context.Users.FirstOrDefaultAsync(u=>u.DriverProfile.Id == driverId);

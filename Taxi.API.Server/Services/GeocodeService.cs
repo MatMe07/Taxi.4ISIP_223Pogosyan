@@ -1,4 +1,5 @@
 ﻿using dotenv.net;
+using Microsoft.Extensions.Caching.Memory;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -23,9 +24,9 @@ namespace Taxi.API.Server.Services
 
 
         private readonly HttpClient _http;
-        private readonly MemoryCache _cache;
+        private readonly IMemoryCache _cache;
 
-        public GeocodeService(HttpClient http, MemoryCache memoryCache)
+        public GeocodeService(HttpClient http, IMemoryCache memoryCache)
         {
             _http = http;
             _cache = memoryCache;
@@ -40,7 +41,7 @@ namespace Taxi.API.Server.Services
             if (string.IsNullOrWhiteSpace(address))
                 return null;
 
-            if (_cache.TryGet(address.ToLowerInvariant(), out RoutePoint cachedResult))
+            if (_cache.TryGetValue(address.ToLowerInvariant(), out RoutePoint cachedResult))
             {
                 Debug.WriteLine("[GeocodeAsync:server]Использовал кэш");
                 return cachedResult;
@@ -84,7 +85,11 @@ namespace Taxi.API.Server.Services
                 _cache.Set(
                     key: addressName.ToLowerInvariant(),
                     value: result,
-                    CacheExpiration
+                    new MemoryCacheEntryOptions
+                    {
+                        Size = 1,
+                        SlidingExpiration = CacheExpiration
+                    }
                 );
                 Debug.WriteLine($"[GeocodeAsync:server]Кэшировал - {result}");
 

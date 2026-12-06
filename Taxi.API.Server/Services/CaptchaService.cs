@@ -5,13 +5,9 @@ using System.Drawing;
 
 namespace Taxi.API.Server.Services
 {
-    public class CaptchaService
+    public class CaptchaService(IMemoryCache cache)
     {
-        private IMemoryCache _cache;
-        public CaptchaService(IMemoryCache cache)
-        {
-            _cache = cache;
-        }
+        private readonly IMemoryCache _cache = cache;
 
         public string GenImageBase64(string capchaText)
         {

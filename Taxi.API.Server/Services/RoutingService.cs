@@ -1,5 +1,7 @@
 ﻿using dotenv.net;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Caching.Memory;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -27,11 +29,13 @@ namespace Taxi.API.Server.Services
         private const string RoutingUrl = "https://api.routing.yandex.net/v1/route/";
         private const string RoutingMapboxUrl = "https://api.mapbox.com/directions/v5/mapbox/driving/";
         private const string RoutingMode = "driving";
-        private readonly MemoryCache _cache;
+        private readonly IMemoryCache _cache;
+        //private MemoryCacheEntryOptions memoryCacheEntry = new() { Size };
+
         private static readonly TimeSpan CacheExpiration = TimeSpan.FromHours(24);
 
 
-        public RoutingService(HttpClient http, MemoryCache memoryCache)
+        public RoutingService(HttpClient http, IMemoryCache memoryCache)
         {
             //DotEnv.Load()
             httpClient = http;
@@ -58,9 +62,9 @@ namespace Taxi.API.Server.Services
                 throw new ArgumentException("Не заданы обе точки маршрута");
 
             string waypoints = string.Join("|", FormatCoord(from), FormatCoord(to));
-            string cacheKey = $"route:{waypoints}".ToLowerInvariant();
+            string cacheKey = string.Create(CultureInfo.InvariantCulture, $"route:{from_Lat:0.#####},{from_Lon:0.#####}|{to_Lat:0.#####},{to_Lon:0.#####}");
 
-            if (_cache.TryGet(cacheKey, out RouteInfo cachedResult))
+            if (_cache.TryGetValue(cacheKey, out RouteInfo cachedResult))
             {
                 Debug.WriteLine($"[GetRouteAsync:server]Использовал кэш {cacheKey}");
                 return cachedResult;
@@ -70,13 +74,17 @@ namespace Taxi.API.Server.Services
                 ? await BuildRouteViaMapboxAsync(from, to)
                 : await BuildRouteViaStandardApiAsync(waypoints, mode);
 
+            if (info.DistanceMeters == -1) return info;
+            var opts = new MemoryCacheEntryOptions { Size = Math.Max(1, info.Coordinates.Count), 
+                SlidingExpiration = CacheExpiration
+            };
             _cache.Set(
                 key: cacheKey,
                 value: info,
-                CacheExpiration
+                opts
             );
 
-            Debug.WriteLine($"[GetRouteAsync:server]Кэшировал - {info}");
+            Debug.WriteLine($"[GetRouteAsync:server]Кэшировал ");
             Debug.WriteLine(
                 $"Маршрут: {info.DistanceMeters} м, {info.DurationSeconds} с, точек геометрии: {info.Coordinates.Count}");
 

@@ -117,6 +117,7 @@ onHostMessage('updateTariff', payload => {
 onHostMessage('showRoute', async payload => {
     // await showRoute(payload.coordinates, payload.startPoint, payload.endPoint);
     await showRoute(payload.coordinates);
+    console.info(payload);
     SetAllTariff(payload.tariffs, payload.routeInfo);
      
 });
@@ -132,14 +133,14 @@ onHostMessage('setClientState', payload => {
 });
 
 onHostMessage('showRouteMain', async payload => {
-    if (clientState !== CLIENT_STATE.DRIVER_COMING) return;
+    // if (clientState !== CLIENT_STATE.DRIVER_COMING) return;
 
     const route = RouteInfo.fromJSON(payload);
-    if (!route || !Array.isArray(route.coordinates) || route.coordinates.length < 2) return;
+    if (!route  || route.coordinates.length < 2) return;
 
     driverAddressRoute = route;
+    if (clientState === CLIENT_STATE.DRIVER_ARRIVED) return;
     await showRoute(route.coordinates);
-    if (clientState !== CLIENT_STATE.DRIVER_COMING) return;
     setRouteInfo();
 });
 
@@ -147,7 +148,7 @@ onHostMessage('acceptOrder', async payload => {
     // console.info(payload);
 
     const addressDriver = Address.fromJSON(payload.addressDriver);
-    SendClientAcceptOrder = { ...payload, addressDriver, };
+    SendClientAcceptOrder = { ...payload, addressDriver};
     CurrentOrder = payload.orderId;
 
     await applyPoint(MarkerType.DRIVER_TO_CLIENT, addressDriver.coords);
@@ -165,4 +166,9 @@ onHostMessage('notifyCancelOrder', payload => {
 onHostMessage('arrivedToClient', payload => {
     // applyOrderCanceled(payload || {});
     setClientState(CLIENT_STATE.DRIVER_ARRIVED);
+});
+onHostMessage('startTrip', payload => {
+    // applyOrderCanceled(payload || {});
+
+    setClientState(CLIENT_STATE.IN_TRIP);
 });
