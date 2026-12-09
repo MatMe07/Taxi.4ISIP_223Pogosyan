@@ -92,11 +92,9 @@ namespace Taxi.API.Server.Services
             if (driverRequest != null)
                 ttl = TimeSpan.FromSeconds(driverRequest.orderRequest.RouteInfo.DurationSeconds) + TimeSpan.FromHours(1);
 
-            var skippedDrivers = _memoryCache.GetOrCreate(key, entry => {
-                entry.AbsoluteExpirationRelativeToNow = ttl;
-                return new ConcurrentDictionary<int, byte>();
-            });
-
+            var skippedDrivers = _memoryCache.GetOrCreate(key, entry => new ConcurrentDictionary<int, byte>(),
+                new MemoryCacheEntryOptions { AbsoluteExpirationRelativeToNow = ttl, Size = 1});
+             
             skippedDrivers.AddOrUpdate(userId, _ => isSkipDriver,
                 (_, oldValue) => oldValue == 1 ? (byte)1 : isSkipDriver);
             TryClearOfferDriverStatus(orderId, userId);

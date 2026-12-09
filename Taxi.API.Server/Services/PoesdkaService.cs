@@ -6,51 +6,48 @@ using Taxi.Core.Models.DB;
 
 namespace Taxi.API.Server.Services
 {
-    public class PoesdkaService : BaseService
+    public class PoesdkaService(TaxiBaseContext context) : BaseService(context)
 
     {
-        public PoesdkaService(TaxiBaseContext context) : base(context)
-        {
-
-        }
-
         public async Task<RideResponse> TryToConnectAsync(int userID)
         {
             var driver = await _context.DriverProfiles.FirstOrDefaultAsync(d => d.UserId == userID);
             if (driver == null) return null;
             Debug.WriteLine(driver.Id);
-            var waybill = await _context.Waybills.Where(w=>w.DriverId == driver.Id).OrderByDescending(w=>w.Id).FirstOrDefaultAsync();
+
+            var waybill = await _context.Waybills.Where(w => w.DriverId == driver.Id).OrderByDescending(w => w.Id).FirstOrDefaultAsync();
+
             if (waybill == null || waybill?.ReturnTime != null)
                 return new RideResponse
-            {
-                message = "Нет актуального путевого листа",
-                isAllowed = false
-            };
-            DateTime endWaybill = waybill.StartedAt.Add(TimeSpan.FromHours(24)) ;
+                {
+                    message = "Нет актуального путевого листа",
+                    isAllowed = false
+                };
+            DateTime endWaybill = waybill.StartedAt.Add(TimeSpan.FromHours(24));
             if (DateTime.Now >= endWaybill)
             {
                 waybill.ReturnTime = endWaybill;
                 await _context.SaveChangesAsync();
                 return new RideResponse
-            {
-                message = "Путевой лист истек. Создайте новый путевой лист",
-                isAllowed = false
-            };
+                {
+                    message = "Путевой лист истек. Создайте новый путевой лист",
+                    isAllowed = false
+                };
 
             }
-            
+
             if (!waybill.TechStateOk)
                 return new RideResponse
-            {
-                message = "Не пройден техосмотр",
-                isAllowed = false
-            };
+                {
+                    message = "Не пройден техосмотр",
+                    isAllowed = false
+                };
             if (waybill.MedcheckResult != "Допущен")
                 return new RideResponse
-            {
-                message = "Не пройден медосмотр",
-                isAllowed = false
-            };
+                {
+                    message = "Не пройден медосмотр",
+                    isAllowed = false
+                };
             return new RideResponse
             {
                 message = "Ok",
@@ -58,7 +55,7 @@ namespace Taxi.API.Server.Services
             };
         }
 
-        public async Task<List<PoezdkaDTO>> GetAllPoezdkasAsync()
+        public Task<List<PoezdkaDTO>> GetAllPoezdkasAsync()
         {
             var lstClasses =
                 _context.Poezdkas.Include(o=>o.Order).Select(vc => new PoezdkaDTO
@@ -74,7 +71,7 @@ namespace Taxi.API.Server.Services
                     OrderEarning=vc.Order.PaymentAmount
                 }).ToList();
             ;
-            return lstClasses;
+            return Task.FromResult(lstClasses);
         }
     }
 }

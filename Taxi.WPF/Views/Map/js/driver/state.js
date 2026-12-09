@@ -17,7 +17,7 @@ function cacheDriverElements() {
     driverElements.cancelBtn = document.getElementById('cancel-to-line-btn');
     driverElements.orderStatusText = document.getElementById('order-status-text');
     driverElements.completedFare = document.getElementById('completed-fare');
-    
+
     driverElements.offerCard = document.getElementById('offerCard');
     driverElements.activeCard = document.getElementById('activeOrderCard');
 }
@@ -66,46 +66,46 @@ function setDriverState(nextState) {
 
     const isOffline = nextState === DRIVER_STATE.OFFLINE;
     const isWaiting = nextState === DRIVER_STATE.WAITING;
-    
+
 
     driverElements.lineBtn.classList.toggle('offline', isOffline);
     // if (driverIsAllowed){
-        
+
     // }
-        driverElements.lineBtn.classList.toggle('online', isWaiting);
+    driverElements.lineBtn.classList.toggle('online', isWaiting);
 
     driverElements.lineBtn.setAttribute('aria-pressed', String(isWaiting));
     driverElements.lineBtnText.textContent = isOffline ? 'На линию' : 'Завершить';
 
     driverElements.overlay.classList.toggle('offline', isOffline);
     // if (driverIsAllowed)
-        driverElements.overlay.classList.toggle('online', !isOffline);
+    driverElements.overlay.classList.toggle('online', !isOffline);
     // console.info(isOffline);
-    if (driverStatusOnline !== !isOffline){
+    if (driverStatusOnline !== !isOffline) {
         driverStatusOnline = !isOffline;
-        postToHost({type:"driverToOnline", status:driverStatusOnline.toString()})
+        postToHost({ type: "driverToOnline", status: driverStatusOnline.toString() })
     }
 
     driverElements.statusText.textContent = isOffline ? 'Занят' :
-                                        isWaiting ? 'На линии' : '';
+        isWaiting ? 'На линии' : '';
 
     updateORderState(nextState);
     updateOrderStatusText(nextState);
     updateRouteForState(nextState);
 
     if (nextState === DRIVER_STATE.OFFER) {
-            setupTimoutElement(OFFER_DELAY);
+        setupTimoutElement(OFFER_DELAY);
         // scheduleOffer();
 
     }
 }
-function holdingEndOnComplete(){
+function holdingEndOnComplete() {
     console.info("holdingEndOnComplete");
-            if (driverState === DRIVER_STATE.OFFLINE) {
-            setDriverState(DRIVER_STATE.WAITING);
-        } else if (driverState === DRIVER_STATE.WAITING) {
-            setDriverState(DRIVER_STATE.OFFLINE);
-        }
+    if (driverState === DRIVER_STATE.OFFLINE) {
+        setDriverState(DRIVER_STATE.WAITING);
+    } else if (driverState === DRIVER_STATE.WAITING) {
+        setDriverState(DRIVER_STATE.OFFLINE);
+    }
 }
 
 function initDriverState() {

@@ -67,6 +67,13 @@ namespace Taxi.WPF.Services.HubServices
                 await _hubConnection.InvokeAsync("StartTripAsync", orderId);
 
         }
+        public async Task CompeteTripAsync(int orderId)
+        {
+            if (_hubConnection.State == HubConnectionState.Connected)
+
+                await _hubConnection.InvokeAsync("CompeteTrip", orderId);
+
+        }
         public async Task ArrivedToClient(int orderId)
         {
             if (_hubConnection.State == HubConnectionState.Connected)
@@ -147,6 +154,14 @@ namespace Taxi.WPF.Services.HubServices
                 }
             }
         }
+        public async Task DisconnectAsync()
+        {
+            await _cts.CancelAsync();
+            if (_hubConnection is not null)
+            {
+                await _hubConnection.StopAsync();
+            }
+        }
 
         async ValueTask IAsyncDisposable.DisposeAsync()
         {
@@ -156,6 +171,7 @@ namespace Taxi.WPF.Services.HubServices
                 await _hubConnection.DisposeAsync();
             }
             _cts.Dispose();
+            _cts = null;
         }
     }
 }

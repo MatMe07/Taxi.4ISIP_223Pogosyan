@@ -84,12 +84,22 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
                     }
                 case "driverToOnline":
                     {
+
                         if (bool.TryParse( root.GetProperty("status").GetString(), out bool status))
                         {
+                            Debug.WriteLine(status);
 
                             try
                             {
-                                await hubConnect.StartAsync(isDriver: true);
+                                if (status)
+                                {
+                                    await hubConnect.StartAsync(isDriver: true);
+                                }
+                                else
+                                {
+                                     await hubConnect.DisconnectAsync();
+
+                                }
                             }
                             catch (Exception ex)
                             {
@@ -132,11 +142,20 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
                         await StartTripAsync();
                         break;
                     }
+                case "competeTrip":
+                    {
+                        await CompeteTripAsync();
+                        break;
+                    }
             }
         }
         private async Task StartTripAsync()
         {
             await hubConnect.StartTripAsync(_request.OrderId);
+        }
+        private async Task CompeteTripAsync()
+        {
+            await hubConnect.CompeteTripAsync(_request.OrderId);
         }
         private async Task GetRouteToKuda()
         {

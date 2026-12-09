@@ -26,7 +26,6 @@ var selectTariff = tariffsList[0];
 
 var modelWindow = null;
 
-var points = { from: null, to: null };
 
 var selectedPaymentMethod = -1;
 // var PaymentMethodListElement = null; 
@@ -38,8 +37,11 @@ const paymentNames = {
 };
 
 var addressKuda = null;
+var addressKudaCoordAddress = null;
 var addressOtkuda = null;
-var addressOtkudaCoord = null
+var addressOtkudaCoord = null;
+
+var clientTripRoute = null;
 
 var input_seach1 = null;
 var IsSearchInput1 = false;

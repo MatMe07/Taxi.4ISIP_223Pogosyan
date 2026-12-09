@@ -92,11 +92,9 @@ function renderActiveCard(order) {
 }
 
 function completeTrip() {
-    driverBalance += DEMO_ORDER.fare;
-    driverOrdersCount += 1;
+   postToHost({type: "competeTrip"})
 
     updateDriverBalance();
-    driverElements.completedFare.textContent = formatMoney(DEMO_ORDER.fare);
 
     setDriverState(DRIVER_STATE.COMPLETED);
 }

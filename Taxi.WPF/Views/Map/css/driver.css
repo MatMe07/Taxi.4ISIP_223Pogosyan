@@ -53,7 +53,7 @@ body {
 
 #balanceCard {
     position: absolute;
-    top: 16px;
+    top: 90px;
     left: 50%;
     z-index: 1001;
     display: none;

@@ -59,7 +59,7 @@ namespace Taxi.API.Server.Services
                 KudaAddress = orderRequest.AddressKuda.Address,
                 PaymentMethodId= orderRequest.PaymentMethodId,
                 PaymentAmount = orderRequest.PaymentAmount,
-                CreatedAt = DateTime.Now,
+                CreatedAt = DateTime.UtcNow,
             };
             try
             {
@@ -87,7 +87,7 @@ namespace Taxi.API.Server.Services
             var order = await _context.Orders.FirstOrDefaultAsync(o=>o.Id == orderId);
             if (order != null)
             {
-                order.CancelledAt = DateTime.Now;
+                order.CancelledAt = DateTime.UtcNow;
                 await _context.SaveChangesAsync();
             }
             await _hubContext.Clients.Group($"order:{orderId}").CancelOrder(orderId);

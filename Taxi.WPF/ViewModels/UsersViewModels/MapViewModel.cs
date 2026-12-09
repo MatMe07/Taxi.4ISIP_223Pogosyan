@@ -335,7 +335,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
             CallJsAsync("showRouteMain", routeInfoDrToClient);
 
         }
-        public async Task AcceptOrder(SendClientAcceptOrder sendClientAcceptOrder)
+        public async Task AcceptOrderAsync(SendClientAcceptOrder sendClientAcceptOrder)
         {
             _sendClientAcceptOrder = sendClientAcceptOrder;
             await Application.Current.Dispatcher.InvokeAsync(() =>
@@ -367,7 +367,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
 
         }
 
-        public async Task ArrivedToClient()
+        public async Task ArrivedToClientAsync()
         {
             await Application.Current.Dispatcher.InvokeAsync(() =>
             {
@@ -375,7 +375,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
             });
         }
 
-        public async Task SendRouteInfoFromTo(int orderID, RouteInfo routeInfo)
+        public async Task SendRouteInfoFromToAsync(int orderID, RouteInfo routeInfo)
         {
             
             await Application.Current.Dispatcher.InvokeAsync(() =>
@@ -389,6 +389,15 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
             await Application.Current.Dispatcher.InvokeAsync(() =>
             {
                 CallJsAsync("startTrip", new { });
+            });
+        }
+
+        public async Task CompeteTripAsync()
+        {
+
+            await Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                CallJsAsync("competeTrip", new { });
             });
         }
     }

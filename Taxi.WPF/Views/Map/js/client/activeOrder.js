@@ -75,6 +75,7 @@ function clearOrderRouteAndMarkers() {
     removeMarker(MarkerType.DESTINATION);
     removeMarker(MarkerType.DRIVER_TO_CLIENT);
     removeMarker(MarkerType.CLIENT_WAITING);
+    removeMarker(MarkerType.DRIVER);
     lastBounds = null;
 }
 
@@ -93,6 +94,8 @@ function getDriverArrivedCoords() {
 
 async function focusDriverArrivedOnMap() {
     if (!map) return;
+    removeMarker(MarkerType.CLIENT_DEFAULT);
+
     clearOrderRouteAndMarkers();
 
     let coords = getDriverArrivedCoords();
@@ -110,6 +113,21 @@ function focusClientAfterCancel() {
         zoom: 16,
         duration: 800
     });
+}
+
+async function drawClientRoute(stage) {
+    if (!map || stage !== CLIENT_STATE.IN_TRIP || !SendClientAcceptOrder?.addressDriver) return;
+
+    clearOrderRouteAndMarkers();
+
+    const destinationCoords = addressKudaCoordAddress.coords;
+    if (!destinationCoords) return;
+
+    await applyPoint(MarkerType.DRIVER, SendClientAcceptOrder.addressDriver.coords);
+    await applyPoint(MarkerType.DESTINATION, destinationCoords);
+
+    await showRoute(driverAddressRoute.coordinates);
+    
 }
 
 
@@ -131,5 +149,6 @@ function updateORderState(nextState){
     }
     else if (nextState === CLIENT_STATE.IN_TRIP){
         renderInTripCard();
+        drawClientRoute(nextState);
     }
 }

@@ -11,9 +11,10 @@ namespace Taxi.Core.SharedHub
     public interface IClientContract : IGeneralContract
     {
         //void ResponseNewOrder(bool isCreated, int orderId);
-        Task AcceptOrder(SendClientAcceptOrder sendClientAccept);
-        Task ArrivedToClient();
+        Task AcceptOrderAsync(SendClientAcceptOrder sendClientAccept);
+        Task ArrivedToClientAsync();
         Task StartTripAsync();
-        Task SendRouteInfoFromTo(int orderID, RouteInfo routeInfo);
+        Task CompeteTripAsync();
+        Task SendRouteInfoFromToAsync(int orderID, RouteInfo routeInfo);
     }
 }

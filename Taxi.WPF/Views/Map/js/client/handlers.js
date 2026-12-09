@@ -19,6 +19,7 @@ async function setPoint(who, which, lat, lon, address, isZoom = false) {
 
     } else {
         addressKuda = address;
+        addressKudaCoordAddress = new Address(lat, lon, address);
         clientElements.searchInput2.value = address;
     }
     let markerType;
@@ -116,6 +117,8 @@ onHostMessage('updateTariff', payload => {
 
 onHostMessage('showRoute', async payload => {
     // await showRoute(payload.coordinates, payload.startPoint, payload.endPoint);
+    const routeInfo = RouteInfo.fromJSON(payload.routeInfo);
+    clientTripRoute = routeInfo
     await showRoute(payload.coordinates);
     console.info(payload);
     SetAllTariff(payload.tariffs, payload.routeInfo);
