@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -20,9 +21,11 @@ namespace Taxi.Core.Models.DB
         public string DisplayTotalTime {
             get{
                 var tim = TimeSpan.FromSeconds(TotalTime);
-                return $"{(tim.Days > 0 ? $"{tim.Days} дн " : "")}" +
+                var res = $"{(tim.Days > 0 ? $"{tim.Days} дн " : "")}" +
                     $"{(tim.Hours > 0 ? $"{tim.Hours} ч " : "")}" +
-                    $"{(tim.Minutes > 0 ? $"{tim.Minutes} мин" : "")}";
+                    $"{(tim.Minutes > 0 ? $"{tim.Minutes} мин" : $"> 1 мин")}";
+
+                return res;
             
             }
         }

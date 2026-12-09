@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using System.Diagnostics;
 using Taxi.API.Server.Models;
 using Taxi.Core.Models.DB;
 using Taxi.Core.Models.Map;
@@ -38,7 +39,7 @@ namespace Taxi.API.Server.Services
             {
                 //if (routeInfo.DistanceMeters == -1) t.TotalPrice = -1;
                 t.TotalPrice = _tariffCalculator.Calculate(routeInfo.DurationSeconds,routeInfo.DistanceMeters, isRoute, t.BasePrice, t.PricePerKm, t.PricePerMinute);
-                
+                Debug.WriteLine(t.TotalPrice);
             }
 
             return tariffs;

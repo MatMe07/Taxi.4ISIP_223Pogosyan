@@ -16,8 +16,10 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <link rel="stylesheet" href="../css/base.css">
     <link rel="stylesheet" href="../css/search.css">
+    <link rel="stylesheet" href="../css/modal.css">
     <link rel="stylesheet" href="../css/snackbar.css">
     <link rel="stylesheet" href="../css/payment.css">
+    <link rel="stylesheet" href="../css/trip-screens.css">
     <!-- <link rel="stylesheet" href="../css/modal.css"> -->
     <link rel="stylesheet" href="../css/markers.css">
     <link rel="stylesheet" href="../css/driver.css">
@@ -58,7 +60,7 @@
                 <!-- <p class="hold-hint" id="line-hint">Удерживайте, чтобы выйти на линию</p> -->
             </section>
 
-            <section id="offerCard" class="driver-card offer-card" >
+            <section id="offerCard" class="driver-card offer-card">
                 <div class="offer-head">
                     <!-- <div> -->
                     <span class="offer-subtitle">1.2 км · 4 мин</span>
@@ -101,7 +103,7 @@
                 </div>
             </section>
 
-            <section id="activeOrderCard" class="driver-card active-order-card" >
+            <section id="activeOrderCard" class="driver-card active-order-card">
                 <div class="active-order-head">
                     <span class="active-order-status" id="order-status-text">В пути к клиенту</span>
                     <span class="offer-price">245 ₽</span>
@@ -175,51 +177,113 @@
                 </div>
             </section>
 
-            <section id="completedCard" class="driver-card completed-card" >
-                <div class="completed-head">
-                    <div class="completed-icon">
-                        <span class="material-icons">check</span>
+            <section id="completedCard" class="driver-card completed-card">
+                <div id="boxMain">
+                    <div class="completedInfoRating">
+                        <div class="completed-head">
+                            <div class="completed-icon">
+                                <span class="material-icons">check</span>
+                            </div>
+                            <div>
+                                <h2 class="completed-title">Поездка завершена</h2>
+                                <p class="completed-subtitle">Деньги зачислены на баланс</p>
+                            </div>
+                        </div>
+<div class="section"></div>
+                        <div class="completed-summary">
+                            <div class="summary-item">
+                                <span class="summary-label">Стоимость</span>
+                                <span class="summary-value" id="completed-fare">245.00 ₽</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Оплата</span>
+                                <span class="summary-value" id="completed-paymentMethod">Картой</span>
+                            </div>
+                        </div>
+<div class="section"></div>
+
+                        <div class="arrival-rating">
+                            <span class="arrival-rating-label">Оцените поездку</span>
+                            <div class="full-stars">
+                                <div class="rating-group" role="radiogroup">
+                                    <!-- <input name="fst" value="0" type="radio" disabled checked /> -->
+                                    <label for="fst-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512">
+                                            <path
+                                                d="M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z" />
+                                        </svg>
+                                    </label>
+                                    <input name="fst" id="fst-1" value="1" type="radio" />
+
+                                    <label for="fst-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512">
+                                            <path
+                                                d="M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z" />
+                                        </svg>
+                                    </label>
+                                    <input name="fst" id="fst-2" value="2" type="radio" />
+
+                                    <label for="fst-3">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512">
+                                            <path
+                                                d="M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z" />
+                                        </svg>
+                                    </label>
+                                    <input name="fst" id="fst-3" value="3" type="radio" />
+
+                                    <label for="fst-4">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512">
+                                            <path
+                                                d="M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z" />
+                                        </svg>
+                                    </label>
+                                    <input name="fst" id="fst-4" value="4" type="radio" />
+
+                                    <label for="fst-5">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512">
+                                            <path
+                                                d="M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z" />
+                                        </svg>
+                                    </label>
+                                    <input name="fst" id="fst-5" value="5" type="radio" />
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
-                    <div>
-                        <h2 class="completed-title">Поездка завершена</h2>
-                        <p class="completed-subtitle">Деньги зачислены на баланс</p>
+                    <div class="boxBtn-confirm">
+                        <button id="back-to-line-btn" class="btn-confirm btn-confirm--success" type="button">
+                            <span>Вернуться к заказам</span>
+                        </button>
                     </div>
                 </div>
 
-                <div class="completed-summary">
-                    <div class="summary-item">
-                        <span class="summary-label">Стоимость</span>
-                        <span class="summary-value" id="completed-fare">245.00 ₽</span>
-                    </div>
-                    <div class="summary-item">
-                        <span class="summary-label">Оплата</span>
-                        <span class="summary-value">Картой</span>
-                    </div>
-                </div>
-
-                <button id="back-to-line-btn" class="btn-confirm btn-confirm--success" type="button">
-                    <span>Вернуться к заказам</span>
-                </button>
             </section>
 
             <section id="canceledCard" class="driver-card canceled-card">
-                <div class="canceled-head">
-                    <div class="canceled-icon">
-                        <span class="material-icons">close</span>
+                <div id="boxMain">
+                    <div class="canceldInfoBox">
+                        <div class="canceled-head">
+                            <div class="canceled-icon">
+                                <span class="material-icons">close</span>
+                            </div>
+                            <div>
+                                <h2 class="canceled-title">Поездка отменена</h2>
+                                <p class="canceled-subtitle">Заказ отменён</p>
+                            </div>
+                        </div>
                     </div>
-                    <div>
-                        <h2 class="canceled-title">Поездка отменена</h2>
+                    <div class="boxBtn-confirm">
+                        <button id="cancel-back-btn" class="btn-confirm btn-confirm--success" type="button">
+                            <span>Вернуться к заказам</span>
+                        </button>
                     </div>
                 </div>
-
-                <button id="cancel-back-btn" class="btn-confirm btn-confirm--success" type="button">
-                    <span>Вернуться к заказам</span>
-                </button>
             </section>
         </div>
 
     </div>
-    
+
     <div class="ModalCancel modal-overlay">
         <div class="modal-container">
             <div class="modal-content">

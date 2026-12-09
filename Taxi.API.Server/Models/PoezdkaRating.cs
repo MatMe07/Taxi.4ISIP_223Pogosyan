@@ -17,8 +17,6 @@ public partial class PoezdkaRating
 
     public int Score { get; set; }
 
-    public string Comment { get; set; }
-
     public DateTime CreatedAt { get; set; }
 
     public virtual Poezdka Poezdka { get; set; }

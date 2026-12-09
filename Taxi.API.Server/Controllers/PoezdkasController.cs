@@ -39,6 +39,14 @@ namespace Taxi.API.Server.Controllers
             return BadRequest();
         }
 
+        [HttpPatch("assessPoezdka")]
+        public async Task<IActionResult> AssessPoezdkaAsync([FromQuery] int orderId, [FromQuery] int rating)
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int userId)) return BadRequest();
+            if (!int.TryParse(User?.FindFirstValue(ClaimTypes.Role), out int roleId)) return BadRequest();
+            await poesdkaService.AsscessPoezkdaAsync(orderId, userId, roleId, rating);
+            return Ok();
+        }
 
 
 

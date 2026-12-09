@@ -5,6 +5,7 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text;
 using System.Threading.Tasks;
+using Taxi.Core.Models.DB;
 using Taxi.WPF.Models;
 
 namespace Taxi.WPF.Services
@@ -15,6 +16,12 @@ namespace Taxi.WPF.Services
         public ProfileService(HttpClient http)
         {
             _http = http;
+        }
+
+        public async Task<DriverStatsDto> GetBalanceAndOrderAsync()
+        {
+            var response = await _http.GetFromJsonAsync<DriverStatsDto>("api/profile/driver/GetBalanceAndOrder");
+            return response;
         }
 
         public async Task ChangePaymentMethod(int idClientProfile, int idPaymentMethod)

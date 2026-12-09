@@ -25,10 +25,71 @@ function btnClickConfrim() {
         });
 }
 
+function resetAssessmentUI() {
+    const ratingInputs = document.querySelectorAll('input[name="fst"]');
+    ratingInputs.forEach(input => {
+        input.checked = input.disabled;
+    });
+}
+
+
+function resetOrderFieldsToCurrentLocation() {
+    const prevAddress = addressKuda;
+    const prevCoord = addressKudaCoordAddress ? { lat: addressKudaCoordAddress.lat, lon: addressKudaCoordAddress.lon } : null;
+
+    addressKuda = null;
+    addressKudaCoordAddress = null;
+    clientTripRoute = null;
+    selectTariff = null;
+    tariffsList = [];
+    IsSearchInput1 = false;
+
+    addressOtkuda = prevAddress;
+    addressOtkudaCoord = prevCoord;
+    addressUser = prevCoord ? { lat: prevCoord.lat, lon: prevCoord.lon } : null;
+
+    if (clientElements.searchInput) {
+        clientElements.searchInput.value = prevAddress ?? '';
+    }
+    if (clientElements.placeholderSearch1) {
+        clientElements.placeholderSearch1.classList.toggle('active', !!prevAddress);
+        clientElements.placeholderSearch1.classList.remove('hidden');
+    }
+    if (clientElements.searchInput2) {
+        clientElements.searchInput2.value = '';
+        clientElements.searchInput2.classList.remove('input-error');
+    }
+    if (clientElements.placeholderSearch2) {
+        clientElements.placeholderSearch2.classList.remove('active', 'hidden');
+    }
+
+    clearOrderRouteAndMarkers();
+    if (addressOtkudaCoord) {
+        applyPoint(MarkerType.CLIENT_DEFAULT, [addressOtkudaCoord.lon, addressOtkudaCoord.lat], true);
+    }
+
+    showTariffsSkeleton();
+    postToHost({ type: 'updateTariffs' });
+}
+
+function btnConfirmAssess() {
+    if (clientState !== CLIENT_STATE.ARRIVED) return;
+
+    const checked = document.querySelector('input[name="fst"]:checked:not(:disabled)');
+    const rating = checked ? checked.value : "-1";
+
+    postToHost({ type: 'assessDriver', rating: rating });
+
+    resetOrderUiAfterCancel();
+    resetOrderFieldsToCurrentLocation();
+    setClientState(CLIENT_STATE.ORDER);
+}
+
 function resetOrderUiAfterCancel() {
     stopWaitingAnimation();
     clearOrderRouteAndMarkers();
     resetTransientOrderData();
+    resetAssessmentUI();
 }
 
 function leaveCanceledToOrder() {

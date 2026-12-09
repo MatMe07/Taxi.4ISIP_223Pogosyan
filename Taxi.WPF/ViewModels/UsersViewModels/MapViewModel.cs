@@ -29,6 +29,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
         private readonly PaymentMethodService paymentMethodService;
         private readonly ProfileService profileService;
         private readonly OrderService orderService;
+        private readonly PoezdkaService poezdkaService;
         private readonly RideHubService hubConnect;
 
 
@@ -39,11 +40,12 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
         private RoutePoint _from;
         private RoutePoint _to;
         private RouteInfo _routeInfoFromTo;
-        private SendClientAcceptOrder _sendClientAcceptOrder;
+        private SendClientAcceptOrder? _sendClientAcceptOrder;
         //private RouteData _routeData;
 
         public MapViewModel(GeocodeService _geocodeService, RoutingService _routingService, 
-            TariffService _tariffService, PaymentMethodService _paymentMethod, ProfileService _profileSerivce, OrderService orderService, RideHubService hubService)
+            TariffService _tariffService, PaymentMethodService _paymentMethod, PoezdkaService _poezdkaService,
+            ProfileService _profileSerivce, OrderService orderService, RideHubService hubService)
         {
             //MyWebView = webView;
             var baseAddress = Environment.GetEnvironmentVariable("BaseAddress");
@@ -53,6 +55,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
             paymentMethodService = _paymentMethod;
             profileService = _profileSerivce;
             this.orderService = orderService;
+            poezdkaService = _poezdkaService;
             hubConnect = hubService;
             TypeRoute = Environment.GetEnvironmentVariable("TypeRoute");    
             _from = new RoutePoint();
@@ -187,6 +190,18 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
                 case "getDriverRoute":
                     await SendClientDriverRouteAsync();
                     break;
+                case "assessDriver":
+                    if (int.TryParse(root.GetProperty("rating").GetString(), out int rating))
+                    {
+                        if (rating != -1)
+                            await poezdkaService.AssessPoezdkaAsync(_sendClientAcceptOrder.OrderId, rating);
+                        await hubConnect.RemoveFromGroupAsync(_sendClientAcceptOrder.OrderId);
+                        _routeInfoFromTo = new();
+                        _from = new RoutePoint { Address = _to.Address, Lat = _to.Lat, Lon = _to.Lon };
+                        _to = new();
+                        _sendClientAcceptOrder = null;
+                    }
+                    break;
             }
             //await UpdateRouteAsync();
         }
@@ -265,7 +280,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
         private async Task UpdateRouteAsync()
         {
             _routeInfoFromTo = await GetRoutFromTo(_from, _to);
-
+            Debug.WriteLine(_routeInfoFromTo.DurationSeconds);
             var tariffs_ = await GetTariffDTOs();
             var routeData = new
             {
@@ -399,6 +414,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
             {
                 CallJsAsync("competeTrip", new { });
             });
+
         }
     }
 

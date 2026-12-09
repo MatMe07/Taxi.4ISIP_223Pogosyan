@@ -1,14 +1,19 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.SignalR;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using System.Diagnostics;
+using System.Security.Claims;
+using Taxi.API.Server.Hubs;
 using Taxi.API.Server.Models;
 using Taxi.Core.Models;
 using Taxi.Core.Models.DB;
 
 namespace Taxi.API.Server.Services
 {
-    public class PoesdkaService(TaxiBaseContext context) : BaseService(context)
+    public class PoesdkaService(TaxiBaseContext context,IMemoryCache memoryCache) : BaseService(context)
 
     {
+        private readonly IMemoryCache _cache = memoryCache;
         public async Task<RideResponse> TryToConnectAsync(int userID)
         {
             var driver = await _context.DriverProfiles.FirstOrDefaultAsync(d => d.UserId == userID);
@@ -72,6 +77,25 @@ namespace Taxi.API.Server.Services
                 }).ToList();
             ;
             return Task.FromResult(lstClasses);
+        }
+
+        public async Task AsscessPoezkdaAsync(int orderId, int userId, int roleId, int rating)
+        {
+            var groupName = $"order:{orderId}";
+
+            var order = await _context.Orders.Include(d => d.Driver).Include(c=>c.Client).Include(p=>p.Poezdka).FirstOrDefaultAsync(o => o.Id == orderId);
+            var poezdkaRating = new PoezdkaRating
+            {
+                PoezdkaId = order.Poezdka.Id,
+                RatedByUserId = userId,
+                RatedUserId = roleId == 2 ? order.Client.UserId : order.Driver.UserId,
+                Score = rating,
+                CreatedAt = order.CreatedAt
+            };
+            _context.PoezdkaRatings.Add(poezdkaRating);
+            await _context.SaveChangesAsync();
+
+            _cache.Remove(groupName);
         }
     }
 }

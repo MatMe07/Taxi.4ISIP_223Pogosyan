@@ -32,6 +32,12 @@ namespace Taxi.WPF.Services
             return response ?? [];
         }
 
+
+        public async Task AssessPoezdkaAsync(int orderId, int rating)
+        {
+            await _httpClient.PatchAsync($"api/poezdka/assessPoezdka?orderId={orderId}&rating={rating}", null);
+
+        }
         public async Task<RideResponse> TryToConnectAsync()
         {
             var response = await _httpClient.GetFromJsonAsync<RideResponse>("api/poezdka/tryToConnect");

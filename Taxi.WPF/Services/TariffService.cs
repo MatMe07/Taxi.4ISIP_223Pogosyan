@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -27,6 +28,7 @@ namespace Taxi.WPF.Services
             };
             var response = await _http.PostAsJsonAsync("api/tariff/GetAllCurrentTariffs", request);
             var result = await response.Content.ReadFromJsonAsync<IEnumerable<TariffDTO>>();
+            Debug.WriteLine(result.ToList()[0].TotalTime);
             return result ?? [];
         }
     }

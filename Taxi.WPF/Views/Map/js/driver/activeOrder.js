@@ -20,7 +20,7 @@ function removeDriverRoute(isZoom = true) {
 }
 
 function clearDriverRoute() {
-    routeRenderToken++;
+    // routeRenderToken++;
     removeDriverRoute();
 }
 
@@ -56,9 +56,10 @@ function updateRouteForState(nextState) {
         nextState === DRIVER_STATE.AT_CLIENT) {
         drawDriverRoute('in-trip');
     } else if (nextState === DRIVER_STATE.WAITING ||
-        nextState === DRIVER_STATE.OFFLINE) {
+        nextState === DRIVER_STATE.OFFLINE || nextState === DRIVER_STATE.COMPLETED) {
         clearDriverRoute();
     }
+    // ele if(nextState === DRIVER_STATE.W)
 }
 
 
@@ -68,6 +69,9 @@ function updateORderState(nextState) {
     }
     else if (nextState === DRIVER_STATE.TO_CLIENT) {
         renderActiveCard(order);
+    }
+    else if (nextState == DRIVER_STATE.COMPLETED){
+        renderArrivedCard(order);
     }
 }
 
@@ -90,6 +94,14 @@ function renderActiveCard(order) {
     driverElements.activeCard.querySelector('#active-to-address').textContent = order.request.addressKuda.address;
     driverElements.activeCard.querySelector('.order-payment-value').textContent = order.paymentMethodName;
 }
+
+function renderArrivedCard(order){
+    console.info("renderArrivedCard");
+    driverElements.completedFare.textContent = `${Math.trunc(order.request.paymentAmount)} ₽`;
+    driverElements.completedPaymentMethod.textContent = order.paymentMethodName;
+
+}
+
 
 function completeTrip() {
    postToHost({type: "competeTrip"})
@@ -120,13 +132,13 @@ function initActiveOrderControls() {
             const to = turf.point(order.request.addressOtkuda.coords);
             const distance = turf.distance(from, to, { units: 'meters' });
             console.info(distance);
-            if (distance <= 100){
+            // if (distance <= 100){
                 postToHost({type: 'arrivedToClient'})
                 // setDriverState(DRIVER_STATE.AT_CLIENT);
-            }
-            else{
-                ShowSnackbar(`До подачи: ${Math.round(distance)} м`)
-            }
+            // }
+            // else{
+            //     ShowSnackbar(`До подачи: ${Math.round(distance)} м`)
+            // }
         }
     });
 
@@ -145,7 +157,12 @@ function initActiveOrderControls() {
     });
 
     driverElements.backBtn.addEventListener('click', () => {
+        const stars = document.querySelector('input[name="fst"]:checked');
+        const rating = stars ? stars.value : "5";
+        console.info(rating);
+        
         if (driverState === DRIVER_STATE.COMPLETED) {
+            postToHost({type: 'assessClient', rating:rating});
             setDriverState(DRIVER_STATE.WAITING);
         }
     });

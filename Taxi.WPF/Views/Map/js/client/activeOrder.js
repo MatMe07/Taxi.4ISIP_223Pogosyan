@@ -1,4 +1,4 @@
-function renderDriverComingCard(){
+function renderDriverComingCard() {
     const card = clientElements.driverComingScreen;
     if (!card || !SendClientAcceptOrder) return;
 
@@ -30,7 +30,7 @@ function renderDriverComingCard(){
         : '';
 }
 
-function renderInTripCard(){
+function renderInTripCard() {
     if (!in_trip_screen || !SendClientAcceptOrder) return;
 
     const data = SendClientAcceptOrder;
@@ -60,9 +60,9 @@ function renderInTripCard(){
         </div>`
         : '';
 }
-function setRouteInfo(){
+function setRouteInfo() {
     if (clientState !== CLIENT_STATE.DRIVER_COMING || !driverAddressRoute) return;
-    clientElements.driverComingScreen.querySelector('.timeToBe').textContent = `Через ~${driverAddressRoute.durationMinutes} приедет`;
+    clientElements.driverComingScreen.querySelector('.timeToBe').textContent = `Через ~${driverAddressRoute.durationDisplay} приедет`;
 }
 
 function clearOrderRouteAndMarkers() {
@@ -72,21 +72,24 @@ function clearOrderRouteAndMarkers() {
         map.removeChild(routeLine);
         routeLine = null;
     }
-    removeMarker(MarkerType.DESTINATION);
-    removeMarker(MarkerType.DRIVER_TO_CLIENT);
-    removeMarker(MarkerType.CLIENT_WAITING);
-    removeMarker(MarkerType.DRIVER);
+    for (const value of Object.values(MarkerType)) {
+        removeMarker(value);
+    };
+    // removeMarker(MarkerType.DESTINATION);
+    // removeMarker(MarkerType.DRIVER_TO_CLIENT);
+    // removeMarker(MarkerType.CLIENT_WAITING);
+    // removeMarker(MarkerType.DRIVER);
+    // removeMarker(MarkerType.DRIVER);
     lastBounds = null;
 }
 
 function getDriverArrivedCoords() {
     const marker = addressOtkudaCoord || addressUser;
-    if (marker ) {
+    if (marker) {
         return [marker.lon, marker.lat];
     }
     const orderMarker = SendClientAcceptOrder?.orderRequest?.addressOtkuda;
-    if (orderMarker && Number.isFinite(orderMarker.lat) && Number.isFinite(orderMarker.lon)) 
-    {
+    if (orderMarker && Number.isFinite(orderMarker.lat) && Number.isFinite(orderMarker.lon)) {
         return [orderMarker.lon, orderMarker.lat];
     }
     return null;
@@ -115,6 +118,15 @@ function focusClientAfterCancel() {
     });
 }
 
+async function showOnlyClientMarkerOnMap() {
+    if (!map) return;
+    clearOrderRouteAndMarkers();
+    const coords = addressKudaCoordAddress.coords;
+    if (!coords) return;
+    await applyPoint(MarkerType.CLIENT_DEFAULT, coords, true);
+}
+
+
 async function drawClientRoute(stage) {
     if (!map || stage !== CLIENT_STATE.IN_TRIP || !SendClientAcceptOrder?.addressDriver) return;
 
@@ -127,7 +139,7 @@ async function drawClientRoute(stage) {
     await applyPoint(MarkerType.DESTINATION, destinationCoords);
 
     await showRoute(driverAddressRoute.coordinates);
-    
+
 }
 
 
@@ -137,18 +149,22 @@ function resetTransientOrderData() {
     driverAddressRoute = null;
 }
 
-function updateORderState(nextState){
+function updateORderState(nextState) {
     if (nextState !== CLIENT_STATE.WAITING) stopWaitingAnimation();
-    if (nextState === CLIENT_STATE.DRIVER_COMING){
+    if (nextState === CLIENT_STATE.DRIVER_COMING) {
         renderDriverComingCard();
-        postToHost({type: 'getDriverRoute'});
+        postToHost({ type: 'getDriverRoute' });
     }
-    else if (nextState === CLIENT_STATE.DRIVER_ARRIVED){
+    else if (nextState === CLIENT_STATE.DRIVER_ARRIVED) {
         renderDriverComingCard();
         focusDriverArrivedOnMap();
     }
-    else if (nextState === CLIENT_STATE.IN_TRIP){
+    else if (nextState === CLIENT_STATE.IN_TRIP) {
         renderInTripCard();
         drawClientRoute(nextState);
+    }
+    else if (nextState === CLIENT_STATE.ARRIVED) {
+        // syncClientLocationToArrivalPoint();
+        showOnlyClientMarkerOnMap();
     }
 }

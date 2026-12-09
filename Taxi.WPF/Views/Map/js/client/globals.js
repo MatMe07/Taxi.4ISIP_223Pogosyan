@@ -31,10 +31,7 @@ var selectedPaymentMethod = -1;
 // var PaymentMethodListElement = null; 
 var PaymentMethodList = [];
 var outputFieldPayMethod = null;
-const paymentNames = {
-    cash: 'Наличные',
-    sbp: 'Онлайн (СБП)'
-};
+
 
 var addressKuda = null;
 var addressKudaCoordAddress = null;

@@ -175,3 +175,8 @@ onHostMessage('startTrip', payload => {
 
     setClientState(CLIENT_STATE.IN_TRIP);
 });
+onHostMessage('competeTrip', payload => {
+    // applyOrderCanceled(payload || {});
+
+    setClientState(CLIENT_STATE.ARRIVED);
+});

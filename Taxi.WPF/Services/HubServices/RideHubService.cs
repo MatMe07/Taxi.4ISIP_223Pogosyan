@@ -120,6 +120,7 @@ namespace Taxi.WPF.Services.HubServices
 
         }
 
+
         public async Task UpdateStatusDriverAsync(CancellationToken token)
         {
             using var timer = new PeriodicTimer(TimeSpan.FromSeconds(4));

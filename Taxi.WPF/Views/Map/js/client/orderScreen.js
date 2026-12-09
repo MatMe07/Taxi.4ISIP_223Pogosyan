@@ -32,6 +32,7 @@ function init_OrderScreen() {
 
     clientElements.btnPaymentMethod.onclick = btnModelOpen;
     clientElements.btnConfirm.onclick = btnClickConfrim;
+    clientElements.btnConfirmAssess.onclick = btnConfirmAssess;
     clientElements.modalClose.onclick = closeModel;
     clientElements.btnConfirmCancelOrder.onclick = btnConfirmCancelOrder    ;
 

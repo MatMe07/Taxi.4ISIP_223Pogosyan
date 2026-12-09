@@ -179,12 +179,14 @@ namespace Taxi.API.Server.Hubs
             var order = await _context.Orders.Include(d=>d.Driver).FirstOrDefaultAsync(o => o.Id == orderId);
             order.StatusId = 3;
             var driver = order.Driver;
-            var driverVehicle = driver.Waybills.FirstOrDefault(d=>d.ReturnTime == null)?.Vehicle;
+            //var driverVehicle = await _context.Waybills.Where().FirstOrDefault(d=>d.ReturnTime == null);
+            var waybill = await _context.Waybills.FirstOrDefaultAsync(w => w.ReturnTime == null && w.DriverId == order.DriverId);
+
             var driverEarning = order.PaymentAmount * (driver.SalaryRate / 100m);
             var newPoezdka = new Poezdka
             {
                 Order = order,
-                Vehicle = driverVehicle,
+                VehicleId = waybill.VehicleId,
                 StartedAt = DateTime.UtcNow,
                 DriverEarning = driverEarning,
             };
@@ -211,13 +213,19 @@ namespace Taxi.API.Server.Hubs
             };
             await _context.DriverPayouts.AddAsync(driverPayout);
             await _context.SaveChangesAsync();
-            if (order?.DriverId != null)
-                _driverAssignment.SetDriverStatus(order.Driver.UserId, DriverStatus.Free);
+            //if (order?.DriverId != null)
+            //    _driverAssignment.SetDriverStatus(order.Driver.UserId, DriverStatus.Free);
 
             await Clients.Group(groupName).CompeteTripAsync();
-            await RemoveFromGroup(groupName);
-            _cache.Remove(groupName);
         }
+
+        //public async Task SetFreeStatusAsync()
+        //{
+        //    if (!int.TryParse(Context.UserIdentifier, out int userId)) return;
+
+        //    _driverAssignment.SetDriverStatus(userId, DriverStatus.Free);
+
+        //}
 
         public async Task SendRouteInfoFromTo(int orderId, RouteInfo routeInfo)
         {
@@ -274,7 +282,14 @@ namespace Taxi.API.Server.Hubs
         }
         public async Task RemoveFromGroup(string groupName)
         {
+            if (!int.TryParse(Context.UserIdentifier, out int userId)) return;
+            if (!int.TryParse(Context.User.FindFirstValue(ClaimTypes.Role), out int roleId)) return;
+
             await Groups.RemoveFromGroupAsync(Context.ConnectionId, groupName);
+
+            if (roleId == 2)
+                _driverAssignment.SetDriverStatus(userId, DriverStatus.Free);
+
         }
     }
 }

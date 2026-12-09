@@ -41,7 +41,7 @@ public partial class Order
 
     public virtual PaymentMethod PaymentMethod { get; set; }
 
-    public virtual ICollection<Poezdka> Poezdkas { get; set; } = new List<Poezdka>();
+    public virtual Poezdka Poezdka { get; set; }
 
     public virtual OrderStatus Status { get; set; }
 

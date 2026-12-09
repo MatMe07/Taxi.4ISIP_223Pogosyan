@@ -47,6 +47,7 @@ body {
 #offerCard,
 #activeOrderCard,
 #completedCard,
+#arrived-screen,
 #canceledCard {
     display: none;
 }
@@ -365,6 +366,7 @@ body {
         top: 82px;
     }
 }
+
 
 @media (max-width: 480px) {
     #driverColumn {

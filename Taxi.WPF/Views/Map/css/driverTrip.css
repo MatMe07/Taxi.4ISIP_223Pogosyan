@@ -176,14 +176,14 @@
     display: block;
 }
 
-.completed-card {
-    padding: 18px;
-}
 
 .completed-head {
     display: flex;
     align-items: center;
     gap: 12px;
+}
+#boxMain {
+    top: 0px;
 }
 
 .completed-icon {
@@ -219,10 +219,8 @@
     display: flex;
     justify-content: space-between;
     gap: 16px;
-    margin-top: 14px;
-    padding: 12px;
-    border-radius: 14px;
-    background: var(--bg-secondary-color);
+    /* margin-top: 14px;
+    padding: 12px; */
 }
 
 .summary-item {
@@ -233,13 +231,13 @@
 
 .summary-label {
     color: var(--text-minor-color);
-    font-size: 11px;
+    font-size: 16px;
     font-weight: 500;
 }
 
 .summary-value {
     color: var(--text-main-color);
-    font-size: 15px;
+    font-size: 21px;
     font-weight: 700;
 }
 
@@ -247,49 +245,24 @@
     margin-top: 14px;
 }
 
-
-
-
-
-
-
-.canceled-card {
-    padding: 18px;
-}
-
-.canceled-head {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.canceled-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-    flex: none;
-    border-radius: 50%;
-    background: var(--driver-danger);
-}
-
-.canceled-icon .material-icons {
-    color: var(--bg-main-color);
-    font-size: 28px;
-}
-
-.canceled-title {
-    margin: 0;
-    color: var(--text-main-color);
-    font-size: 17px;
-    font-weight: 700;
+.completedInfoRating{
+    background: var(--bg-main-color);
+    color:var(--text-black-color);
+    border-radius: 20px;
+    padding: 10px 15px;
+    margin-block-end: 5px;
 }
 
 
-.canceled-card .btn-confirm {
-    margin-top: 14px;
+.completedInfoRating .section{
+    /* margin-bottom: 5px; */
+    margin: 5px -15px ; 
+
+
 }
+
+
+
 
 
 

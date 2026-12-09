@@ -1,5 +1,9 @@
 
-
+onHostMessage('SetDefaultSet', payload => {
+    driverBalance = payload.balance;
+    driverOrdersCount = payload.countOrder;
+    updateDriverBalance();
+});
 
 onHostMessage('setPoint', async payload => {
     // setAvailableOrders(payload.orders);

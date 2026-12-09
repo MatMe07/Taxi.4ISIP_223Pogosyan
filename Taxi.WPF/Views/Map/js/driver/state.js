@@ -17,9 +17,11 @@ function cacheDriverElements() {
     driverElements.cancelBtn = document.getElementById('cancel-to-line-btn');
     driverElements.orderStatusText = document.getElementById('order-status-text');
     driverElements.completedFare = document.getElementById('completed-fare');
+    driverElements.completedPaymentMethod = document.getElementById('completed-paymentMethod');
 
     driverElements.offerCard = document.getElementById('offerCard');
     driverElements.activeCard = document.getElementById('activeOrderCard');
+    driverElements.completedCard = document.getElementById('completedCard');
 }
 
 function formatMoney(value) {

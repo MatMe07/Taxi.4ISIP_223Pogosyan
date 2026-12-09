@@ -432,6 +432,8 @@ public partial class TaxiBaseContext : DbContext
 
             entity.ToTable("poezdka", tb => tb.HasTrigger("trg_UpdateCountPoezdok"));
 
+            entity.HasIndex(e => e.OrderId, "Order_poezdka").IsUnique();
+
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.DriverEarning)
                 .HasColumnType("decimal(16, 2)")
@@ -445,8 +447,8 @@ public partial class TaxiBaseContext : DbContext
                 .HasColumnName("started_at");
             entity.Property(e => e.VehicleId).HasColumnName("vehicle_id");
 
-            entity.HasOne(d => d.Order).WithMany(p => p.Poezdkas)
-                .HasForeignKey(d => d.OrderId)
+            entity.HasOne(d => d.Order).WithOne(p => p.Poezdka)
+                .HasForeignKey<Poezdka>(d => d.OrderId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK__poezdka__order_i__73BA3083");
 
@@ -463,9 +465,6 @@ public partial class TaxiBaseContext : DbContext
             entity.ToTable("poezdka_rating", tb => tb.HasTrigger("trg_UpdateRatingDriver"));
 
             entity.Property(e => e.Id).HasColumnName("id");
-            entity.Property(e => e.Comment)
-                .IsRequired()
-                .HasColumnName("comment");
             entity.Property(e => e.CreatedAt)
                 .HasColumnType("datetime")
                 .HasColumnName("created_at");

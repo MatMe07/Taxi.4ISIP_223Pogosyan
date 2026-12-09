@@ -21,6 +21,13 @@ namespace Taxi.API.Server.Services
             return payMethods.Name;
         }
 
+        public async  Task <(decimal, int)> GetBalanceAndOrderAsync(int userId)
+        {
+            var driver = await _context.DriverProfiles.FirstOrDefaultAsync(d=>d.UserId == userId);
+            var balance = await _context.DriverPayouts.Where(d => d.DriverId == driver.Id).SumAsync(s=>s.Amount);
+            return (balance, driver.CountPoezdok);
+        }
+
 
     }
 }

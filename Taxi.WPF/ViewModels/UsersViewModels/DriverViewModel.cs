@@ -22,6 +22,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
         private readonly RideHubService hubConnect;
         private readonly PoezdkaService poezdkaService;
         private readonly GeocodeService geocodeService;
+        private readonly ProfileService profileService;
         //private readonly OrderService orderService;
 
         private readonly RoutingService routingService;
@@ -33,12 +34,13 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
 
         public Action<string, object> CallJsAsync { get; set; }
 
-        public DriverViewModel(GeocodeService _geocodeService, RoutingService _routingService, RideHubService hubConnect, PoezdkaService poezdkaService)
+        public DriverViewModel(GeocodeService _geocodeService, ProfileService _profileService, RoutingService _routingService, RideHubService hubConnect, PoezdkaService poezdkaService)
         {
             this.hubConnect = hubConnect;
             this.poezdkaService = poezdkaService;
             geocodeService = _geocodeService;
             routingService = _routingService;
+            profileService = _profileService;
             //this.orderService = orderService;
             AppSettings.Instance.PropertyChanged += OnAppSettingsChanged;
 
@@ -74,7 +76,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
                     {
                         var response = await poezdkaService.TryToConnectAsync();
                         CallJsAsync("tryToOnline", response);
-
+                        await SentDefaultSettings();
                         break;
                     }
                 case "driverAddressCoord":
@@ -147,11 +149,32 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
                         await CompeteTripAsync();
                         break;
                     }
+                case "assessClient":
+                    {
+                        if (int.TryParse(root.GetProperty("rating").GetString(), out int rating))
+                        {
+                            await poezdkaService.AssessPoezdkaAsync(_request.OrderId , rating);
+                            await hubConnect.RemoveFromGroupAsync(_request.OrderId);
+                            await SentDefaultSettings();
+                        }
+                        //await CompeteTripAsync();
+                        break;
+                    }
+                
             }
         }
         private async Task StartTripAsync()
         {
             await hubConnect.StartTripAsync(_request.OrderId);
+        }
+        private async Task SentDefaultSettings()
+        {
+            var DriverStatsDto = await profileService.GetBalanceAndOrderAsync();
+            var dataMess = new {
+                balance = DriverStatsDto.Balance,
+                countOrder = DriverStatsDto.OrderCount
+            };
+            CallJsAsync("SetDefaultSet", dataMess);
         }
         private async Task CompeteTripAsync()
         {
