@@ -104,6 +104,8 @@ namespace Taxi.WPF
             services.AddTransient<ProfileEditViewModel>();
             services.AddTransient<ProfileEditPage>();
 
+            services.AddTransient<ProfileMainPage>();
+            services.AddTransient<ProfileMainViewModel>();
 
 
 

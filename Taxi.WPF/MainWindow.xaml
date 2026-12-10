@@ -12,7 +12,7 @@
         Title="Taxi App" MinWidth="830" Closed="Window_Closed"
         MinHeight="630"
         d:Background="{DynamicResource AppBackgroundBrush}"
-        Style="{DynamicResource WindowStyle}" Loaded="Window_Loaded" Closing="Window_Closing">
+        Style="{DynamicResource {x:Type Window}}" Loaded="Window_Loaded" Closing="Window_Closing">
     <Window.Resources>
         <localConverters:BoolToVisibilityConverter x:Key="boolToVisibilityConverter"/>
     </Window.Resources>

@@ -30,7 +30,7 @@ namespace Taxi.WPF.Models
         }
         public bool IsAuth => userSession?.access_token?.AccesToken != null;
 
-        private string _theme= "light";
+        private string _theme = "light";
         public string Theme
         {
             get

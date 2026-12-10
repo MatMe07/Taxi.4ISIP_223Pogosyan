@@ -1,0 +1,81 @@
+﻿<Page x:Class="Taxi.WPF.Views.ProfilePages.ProfileMainPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:Taxi.WPF.Views.ProfilePages"
+      xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+
+      mc:Ignorable="d" 
+      d:DesignHeight="450"
+      MinWidth="400"
+      Title="ProfileMainPage">
+
+    <Grid HorizontalAlignment="Center">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"></RowDefinition>
+            <RowDefinition Height="*"></RowDefinition>
+        </Grid.RowDefinitions>
+        <TextBlock Style="{DynamicResource AppTextBlockTitle}">Главная</TextBlock>
+        <Grid Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"></RowDefinition>
+                <RowDefinition Height="Auto"></RowDefinition>
+                <RowDefinition Height="Auto"></RowDefinition>
+            </Grid.RowDefinitions>
+            <Border  Style="{DynamicResource KpiCard}">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="AccountCircle" Foreground="{DynamicResource IconBrush}" Width="80" Height="80" VerticalAlignment="Center"></materialDesign:PackIcon >
+                    <StackPanel VerticalAlignment="Top" Margin="10 10">
+                        <TextBlock Style="{DynamicResource AppTextBlockTitle}" FontSize="19" FontWeight="Bold">FIO</TextBlock>
+                        <TextBlock Style="{DynamicResource AppTextBlockCaption}" >num</TextBlock>
+                    </StackPanel>
+
+                </StackPanel>
+            </Border>
+            <StackPanel Grid.Row="1" Orientation="Horizontal" >
+
+                <Border Style="{DynamicResource KpiCard}" Width="250" Padding="10" >
+                    <StackPanel Orientation="Horizontal" >
+                        <materialDesign:PackIcon Kind="Car" Foreground="{DynamicResource IconBrush}" Width="30" Height="30" VerticalAlignment="Center"></materialDesign:PackIcon >
+                        <StackPanel Margin="10 0">
+                            <TextBlock Style="{DynamicResource AppTextBlockTitle}" Padding="0" FontWeight="Bold">24</TextBlock>
+                            <TextBlock Style="{DynamicResource AppTextBlockCaption}" Padding="0">Совершено поездок</TextBlock>
+
+                        </StackPanel>
+
+                    </StackPanel>
+                </Border>
+                <Border Style="{DynamicResource KpiCard}" Width="250" Padding="10" HorizontalAlignment="Left">
+                    <StackPanel Orientation="Horizontal" >
+                        <materialDesign:PackIcon Kind="Calendar" Foreground="{DynamicResource IconBrush}" Width="30" Height="30" VerticalAlignment="Center"></materialDesign:PackIcon >
+                        <StackPanel Margin="10 0">
+                            <TextBlock Style="{DynamicResource AppTextBlockTitle}" Padding="0" FontWeight="Bold">2025</TextBlock>
+                            <TextBlock Style="{DynamicResource AppTextBlockCaption}" Padding="0">Год регистрации</TextBlock>
+
+                        </StackPanel>
+
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+            <Border Grid.Row="2" Style="{DynamicResource KpiCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition></ColumnDefinition>
+                        <ColumnDefinition></ColumnDefinition>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"></RowDefinition>
+                        <RowDefinition Height="Auto"></RowDefinition>
+                    </Grid.RowDefinitions>
+                    <TextBlock Style="{DynamicResource AppTextBlockTitle}">Работа в такси</TextBlock>
+                     <Button Grid.Row="1" Margin="0" Style="{DynamicResource DialogButtonStyle}" Height="30" Padding="0" Width="150" HorizontalAlignment="Left">Оставить заявку</Button>
+                    
+                    <Image Grid.RowSpan="2" Grid.Column="1" Source="../../Images/taxiCar.png" Width="200" HorizontalAlignment="Right" Stretch="Fill"/>
+                </Grid>
+            </Border>
+        </Grid>
+
+    </Grid>
+</Page>

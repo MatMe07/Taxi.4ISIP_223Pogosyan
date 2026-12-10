@@ -30,7 +30,7 @@
 
                     <materialDesign:PackIcon Kind="AccountCircle" Foreground="{DynamicResource IconBrush}" Width="45" Height="45" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
-                <Button Grid.Column="0" Margin="10 5" Style="{StaticResource MaterialDesignToolForegroundButton}" 
+                <Button Command="{Binding BtnGoToProfile }" Margin="10 5" Style="{StaticResource MaterialDesignToolForegroundButton}" 
                         Padding="0"  Foreground="Black" Height="30" 
                         materialDesign:RippleAssist.RippleSizeMultiplier="0.1"
                         materialDesign:RippleAssist.IsCentered="False"

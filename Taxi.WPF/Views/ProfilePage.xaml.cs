@@ -10,11 +10,12 @@ namespace Taxi.WPF.Views
     /// </summary>
     public partial class ProfilePage : Page
     {
-        public ProfilePage(ProfileViewModel profileView, ProfileEditPage profileEditPage)
+        public ProfilePage(ProfileViewModel profileView, ProfileMainPage profileMainPage)
         {
             InitializeComponent();
             this.DataContext = profileView;
-            frameProfilePage.Navigate(profileEditPage);
+            profileView.frameMain = frameProfilePage;
+            frameProfilePage.Navigate(profileMainPage);
 
         }
 
@@ -28,8 +29,8 @@ namespace Taxi.WPF.Views
             //lst.Clear();
             if (selectTabItem != null)
             {
-                selectTabItem.SelectedIndex = 0;
-                e.Handled = true;   
+                //selectTabItem.SelectedIndex = 0;
+                //e.Handled = true;   
                 return;
 
                 switch (selectTabItem.Tag.ToString())
