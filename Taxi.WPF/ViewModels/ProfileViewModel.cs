@@ -15,13 +15,14 @@ namespace Taxi.WPF.ViewModels
     {
         private readonly ProfileMainPage profileMainPage;
         private readonly ProfileEditPage profileEditPage;
+        private readonly ProfileOrdersPage profileOrdersPage;
         public Frame frameMain { get; set; }
 
-        public ProfileViewModel(ProfileMainPage _profileMainPage, ProfileEditPage _profileEditPage)
+        public ProfileViewModel(ProfileMainPage _profileMainPage, ProfileEditPage _profileEditPage, ProfileOrdersPage _profileOrdersPage)
         {
             profileMainPage = _profileMainPage;
             profileEditPage = _profileEditPage;
-
+            profileOrdersPage = _profileOrdersPage;
         }
 
         private RelayCommand _btnGoToProfile;
@@ -57,6 +58,9 @@ namespace Taxi.WPF.ViewModels
             {
                 case 0:
                     frameMain.Navigate(profileMainPage);
+                    break;
+                case 1:
+                    frameMain.Navigate(profileOrdersPage);
                     break;
             }
         }

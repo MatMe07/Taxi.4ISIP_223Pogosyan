@@ -107,6 +107,9 @@ namespace Taxi.WPF
             services.AddTransient<ProfileMainPage>();
             services.AddTransient<ProfileMainViewModel>();
 
+            services.AddTransient<ProfileOrdersPage>();
+            services.AddTransient<ProfileOrdersViewModel>();
+
 
 
             services.AddTransient<ManagerViewModel>();

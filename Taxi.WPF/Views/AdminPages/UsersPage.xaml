@@ -3,16 +3,70 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-      xmlns:local="clr-namespace:Taxi.WPF.Views.AdminPages"
+      xmlns:local="clr-namespace:Taxi.WPF.ViewModels.AdminViewModels"
       xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
       mc:Ignorable="d"
-      d:DesignHeight="450" d:DesignWidth="1800"
-      Title="UsersPage">
+      d:DataContext="{d:DesignInstance {x:Type local:UsersViewModel}}"
+      d:DesignHeight="450" d:DesignWidth="1200"
+      Title="UsersPage"
+      Background="{DynamicResource AppBackgroundBrush}">
+
     <Grid Margin="10">
-        <DataGrid
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto"/>
+            <RowDefinition Height="auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0 15">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="Пользователи" Style="{DynamicResource AppTextBlockTitle}" VerticalAlignment="Center"/>
+        </Grid>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal">
+            <Border Style="{StaticResource SearchContainerStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Button x:Name="SearchButton"
+                    Width="40"
+                    Height="40"
+                    Style="{StaticResource MaterialDesignToolButton}">
+                        <materialDesign:PackIcon Kind="Magnify" Opacity=".56" Height="25" Width="25" />
+                    </Button>
+
+                    <TextBox x:Name="SearchBox"
+                     Grid.Column="1" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
+                                 FontSize="15"
+                     materialDesign:HintAssist.Hint="Логин или ФИО..."
+                     materialDesign:TextFieldAssist.DecorationVisibility="Hidden"
+                     BorderThickness="0"
+                             Style="{DynamicResource SearchTextBoxStyle}"
+                             MinWidth="240"
+                     />
+                </Grid>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="10 0" Grid.Row="1">
+                <materialDesign:PackIcon Kind="FilterCogOutline" Height="25" Width="25" Foreground="{DynamicResource IconBrush}"/>
+                <ComboBox Margin="5 0 20 0" Width="150" Padding="5"
+                  Style="{StaticResource FilterComboBoxStyle}"
+                  materialDesign:HintAssist.Hint="Роль" ItemsSource="{Binding SortRoles}"
+                  SelectedItem="{Binding SelectedRoleSort}" />
+            </StackPanel>
+        </StackPanel>
+
+        <DataGrid Grid.Row="2" Margin="0 10 0 0"
                   AutoGenerateColumns="False"
                   GridLinesVisibility="Horizontal"
                   HorizontalContentAlignment="Stretch"
+                  SelectionChanged="DataGrid_SelectionChanged"
                   Style="{DynamicResource dataGrid}"
                   d:ItemsSource="{d:SampleData ItemCount=5}"
                   ItemsSource="{Binding Users, UpdateSourceTrigger=PropertyChanged}"
@@ -33,21 +87,22 @@
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal">
                                 <Button Height="32"
-            Width="32"
-            Margin="5 0"
-            ToolTip="Редактировать пользователя"
-            CommandParameter="{Binding}"
-            Command="{Binding DataContext.EditUserCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-            Style="{DynamicResource MaterialDesignIconForegroundButton}">
+                                        Width="32"
+                                        Margin="5 0"
+                                        ToolTip="Редактировать пользователя"
+                                        CommandParameter="{Binding}"
+                                        Command="{Binding DataContext.EditUserCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                        Style="{DynamicResource MaterialDesignIconForegroundButton}">
                                     <Button.Content>
                                         <materialDesign:PackIcon Kind="Pencil" Width="18" Height="18"/>
                                     </Button.Content>
                                 </Button>
                                 <Button Height="32"
-            Width="32" ToolTip="Удалить пользователя"
-            Command="{Binding DataContext.DeleteUserCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-            CommandParameter="{Binding}"
-            Style="{DynamicResource MaterialDesignIconForegroundButton}">
+                                        Width="32"
+                                        ToolTip="Удалить пользователя"
+                                        Command="{Binding DataContext.DeleteUserCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                        CommandParameter="{Binding}"
+                                        Style="{DynamicResource MaterialDesignIconForegroundButton}">
                                     <Button.Content>
                                         <materialDesign:PackIcon Kind="Delete" Width="18" Height="18"/>
                                     </Button.Content>

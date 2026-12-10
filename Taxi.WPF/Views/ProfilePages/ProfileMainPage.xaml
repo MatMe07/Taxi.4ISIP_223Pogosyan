@@ -23,19 +23,17 @@
                 <RowDefinition Height="Auto"></RowDefinition>
                 <RowDefinition Height="Auto"></RowDefinition>
             </Grid.RowDefinitions>
-            <Border  Style="{DynamicResource KpiCard}">
-                <StackPanel Orientation="Horizontal">
-                    <materialDesign:PackIcon Kind="AccountCircle" Foreground="{DynamicResource IconBrush}" Width="80" Height="80" VerticalAlignment="Center"></materialDesign:PackIcon >
-                    <StackPanel VerticalAlignment="Top" Margin="10 10">
-                        <TextBlock Style="{DynamicResource AppTextBlockTitle}" FontSize="19" FontWeight="Bold">FIO</TextBlock>
-                        <TextBlock Style="{DynamicResource AppTextBlockCaption}" >num</TextBlock>
-                    </StackPanel>
-
+            <StackPanel Orientation="Horizontal">
+                <materialDesign:PackIcon Kind="AccountCircle" Foreground="{DynamicResource IconBrush}" Width="70" Height="70" VerticalAlignment="Center"></materialDesign:PackIcon >
+                <StackPanel VerticalAlignment="Top" Margin="10 10">
+                    <TextBlock Style="{DynamicResource AppTextBlockTitle}" FontSize="19" FontWeight="Bold">FIO</TextBlock>
+                    <TextBlock Style="{DynamicResource AppTextBlockCaption}" >num</TextBlock>
                 </StackPanel>
-            </Border>
+
+            </StackPanel>
             <StackPanel Grid.Row="1" Orientation="Horizontal" >
 
-                <Border Style="{DynamicResource KpiCard}" Width="250" Padding="10" >
+                <Border Style="{DynamicResource KpiCard}" Width="200" Padding="10" >
                     <StackPanel Orientation="Horizontal" >
                         <materialDesign:PackIcon Kind="Car" Foreground="{DynamicResource IconBrush}" Width="30" Height="30" VerticalAlignment="Center"></materialDesign:PackIcon >
                         <StackPanel Margin="10 0">
@@ -46,7 +44,18 @@
 
                     </StackPanel>
                 </Border>
-                <Border Style="{DynamicResource KpiCard}" Width="250" Padding="10" HorizontalAlignment="Left">
+                <Border Style="{DynamicResource KpiCard}" Width="200" Padding="10" HorizontalAlignment="Left">
+                    <StackPanel Orientation="Horizontal" >
+                        <materialDesign:PackIcon Kind="Star" Foreground="{DynamicResource IconBrush}" Width="30" Height="30" VerticalAlignment="Center"></materialDesign:PackIcon >
+                        <StackPanel Margin="10 0">
+                            <TextBlock Style="{DynamicResource AppTextBlockTitle}" Padding="0" FontWeight="Bold">4,5</TextBlock>
+                            <TextBlock Style="{DynamicResource AppTextBlockCaption}" Padding="0">Рейтинг</TextBlock>
+
+                        </StackPanel>
+
+                    </StackPanel>
+                </Border>
+                <Border Style="{DynamicResource KpiCard}" Width="200" Padding="10" HorizontalAlignment="Left">
                     <StackPanel Orientation="Horizontal" >
                         <materialDesign:PackIcon Kind="Calendar" Foreground="{DynamicResource IconBrush}" Width="30" Height="30" VerticalAlignment="Center"></materialDesign:PackIcon >
                         <StackPanel Margin="10 0">

@@ -66,11 +66,6 @@
                     </TabItem.Header>
                 </TabItem>
 
-                <TabItem  MinWidth="150" Height="40" Margin="0 5" Tag="Уведомления">
-                    <TabItem.Header>
-                        <TextBlock Margin="10 0" FontSize="16" HorizontalAlignment="Left" Text="Уведомления"  Width="130"/>
-                    </TabItem.Header>
-                </TabItem>
             </TabControl>
             <Button Content="Выход" Grid.Row="2" Margin="5 15" 
                     materialDesign:RippleAssist.RippleSizeMultiplier="0" 

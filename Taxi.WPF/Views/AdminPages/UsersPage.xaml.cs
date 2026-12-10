@@ -27,5 +27,13 @@ namespace Taxi.WPF.Views.AdminPages
             DataContext = viewModel;
             Loaded += async (_, _) => await viewModel.Load();
         }
+
+        private void DataGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (sender is DataGrid dataGrid)
+            {
+                dataGrid.SelectedIndex = -1;
+            }
+        }
     }
 }
