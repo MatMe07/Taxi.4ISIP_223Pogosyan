@@ -21,6 +21,8 @@ namespace Taxi.WPF.Services.HubServices
         public List<IDisposable> _subscriptions = [];
         private CancellationTokenSource _cts;
 
+        public bool IsConnected => _hubConnection.State == HubConnectionState.Connected;
+
         public RideHubService(string baseAddress)
         {
             var hubUrl = $"{baseAddress.TrimEnd('/')}/hubs/ride";

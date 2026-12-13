@@ -110,6 +110,14 @@ namespace Taxi.WPF
             services.AddTransient<ProfileOrdersPage>();
             services.AddTransient<ProfileOrdersViewModel>();
 
+            services.AddTransient<ProfileWaybillsPage>();
+            services.AddTransient<ProfileWaybillsViewModel>();
+            services.AddTransient<CloseWaybillUC>();
+            services.AddTransient<CloseWaybillViewModel>();
+            services.AddTransient<CreateWaybillUC>();
+            services.AddTransient<CreateWaybillViewModel>();
+            services.AddTransient<WaybillService>();
+
 
 
             services.AddTransient<ManagerViewModel>();

@@ -1,4 +1,4 @@
-﻿using OfficeOpenXml.CellPictures;
+using OfficeOpenXml.CellPictures;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,23 +7,34 @@ using System.Threading.Tasks;
 using System.Windows.Controls;
 using System.Windows.Navigation;
 using Taxi.WPF.Commands;
+using Taxi.WPF.Models;
 using Taxi.WPF.Views.ProfilePages;
 
 namespace Taxi.WPF.ViewModels
 {
     public class ProfileViewModel : ViewModelBase
     {
-        private readonly ProfileMainPage profileMainPage;
-        private readonly ProfileEditPage profileEditPage;
-        private readonly ProfileOrdersPage profileOrdersPage;
-        public Frame frameMain { get; set; }
+        private readonly ProfileMainPage _profileMainPage;
+        private readonly ProfileEditPage _profileEditPage;
+        private readonly ProfileOrdersPage _profileOrdersPage;
+        private readonly ProfileWaybillsPage _profileWaybillsPage;
+        public Frame FrameMain { get; set; }
 
-        public ProfileViewModel(ProfileMainPage _profileMainPage, ProfileEditPage _profileEditPage, ProfileOrdersPage _profileOrdersPage)
+        public ProfileViewModel(ProfileMainPage profileMainPage, ProfileEditPage profileEditPage,
+            ProfileOrdersPage profileOrdersPage, ProfileWaybillsPage profileWaybillsPage)
         {
-            profileMainPage = _profileMainPage;
-            profileEditPage = _profileEditPage;
-            profileOrdersPage = _profileOrdersPage;
+            this._profileMainPage = profileMainPage;
+            this._profileEditPage = profileEditPage;
+            this._profileOrdersPage = profileOrdersPage;
+            this._profileWaybillsPage = profileWaybillsPage;
         }
+
+        public void LoadedData()
+        {
+            OnPropertyChanged(nameof(IsDriver));
+
+        }
+        public bool IsDriver => AppSettings.Instance.userSession?.User?.RoleId == 2;
 
         private RelayCommand _btnGoToProfile;
 
@@ -31,21 +42,20 @@ namespace Taxi.WPF.ViewModels
         {
             get
             {
-                return _btnGoToProfile ??
-                       (_btnGoToProfile = new RelayCommand(obj =>
-                       {
-                           frameMain.Navigate(profileEditPage);
-                           SelectedItemIndex = -1;
-                       }));
+                return _btnGoToProfile ??= new RelayCommand(obj =>
+                {
+                    FrameMain.Navigate(_profileEditPage);
+                    SelectedItemIndex = -1;
+                });
             }
         }
-        private int _SelectedItemIndex;
+        private int _selectedItemIndex;
         public int SelectedItemIndex
         {
-            get => _SelectedItemIndex;
+            get => _selectedItemIndex;
             set
             {
-                _SelectedItemIndex = value;
+                _selectedItemIndex = value;
                 OnPropertyChanged(nameof(SelectedItemIndex));
                 ChangePage();
             }
@@ -57,10 +67,13 @@ namespace Taxi.WPF.ViewModels
             switch (SelectedItemIndex)
             {
                 case 0:
-                    frameMain.Navigate(profileMainPage);
+                    FrameMain.Navigate(_profileMainPage);
                     break;
                 case 1:
-                    frameMain.Navigate(profileOrdersPage);
+                    FrameMain.Navigate(_profileOrdersPage);
+                    break;
+                case 2:
+                    FrameMain.Navigate(_profileWaybillsPage);
                     break;
             }
         }

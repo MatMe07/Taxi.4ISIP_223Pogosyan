@@ -17,7 +17,13 @@ namespace Taxi.API.Server.Services
         public async Task<RideResponse> TryToConnectAsync(int userID)
         {
             var driver = await _context.DriverProfiles.FirstOrDefaultAsync(d => d.UserId == userID);
-            if (driver == null) return null;
+            if (driver == null)
+                return new RideResponse
+                {
+                    message = "Водитель не найден",
+                    isAllowed = false,
+                    code = RideResponseCode.NoDriver
+                };
             Debug.WriteLine(driver.Id);
 
             var waybill = await _context.Waybills.Where(w => w.DriverId == driver.Id).OrderByDescending(w => w.Id)
@@ -27,7 +33,8 @@ namespace Taxi.API.Server.Services
                 return new RideResponse
                 {
                     message = "Нет актуального путевого листа",
-                    isAllowed = false
+                    isAllowed = false,
+                    code = RideResponseCode.NoWaybill
                 };
             var endWaybill = new DateTimeOffset( waybill.StartedAt.Add(TimeSpan.FromHours(24)));
             var now = DateTimeOffset.UtcNow;
@@ -36,14 +43,18 @@ namespace Taxi.API.Server.Services
                 waybill.ReturnTime = endWaybill.DateTime;
                 Debug.WriteLine(endWaybill);
                 var shift = waybill.Shift;
-                shift.ClosedAt = now.DateTime;
-                shift.OrdersCount = await _context.Orders.CountAsync(o => o.DriverId == driver.Id && o.CancelledAt == null && o.CreatedAt >= shift.OpenedAt && o.CreatedAt <= now);
+                if (shift != null)
+                {
+                    shift.ClosedAt = now.DateTime;
+                    shift.OrdersCount = await _context.Orders.CountAsync(o => o.DriverId == driver.Id && o.CancelledAt == null && o.CreatedAt >= shift.OpenedAt && o.CreatedAt <= now);
+                }
 
                 await _context.SaveChangesAsync();
                 return new RideResponse
                 {
                     message = "Путевой лист истек. Создайте новый путевой лист",
-                    isAllowed = false
+                    isAllowed = false,
+                    code = RideResponseCode.Expired
                 };
 
             }
@@ -52,13 +63,15 @@ namespace Taxi.API.Server.Services
                 return new RideResponse
                 {
                     message = "Не пройден техосмотр",
-                    isAllowed = false
+                    isAllowed = false,
+                    code = RideResponseCode.NoTech
                 };
-            if (waybill.MedcheckResult != "Допущен")
+            if (!waybill.MedcheckStateOk )
                 return new RideResponse
                 {
                     message = "Не пройден медосмотр",
-                    isAllowed = false
+                    isAllowed = false,
+                    code = RideResponseCode.NoMed
                 };
             if (waybill?.Shift is null)
             {
@@ -77,7 +90,8 @@ namespace Taxi.API.Server.Services
                     return new RideResponse
                     {
                         message = "Смена закрыта",
-                        isAllowed = false
+                        isAllowed = false,
+                        code = RideResponseCode.ShiftClosed
                     };
                 }
 
@@ -87,7 +101,8 @@ namespace Taxi.API.Server.Services
             return new RideResponse
             {
                 message = "Ok",
-                isAllowed = true
+                isAllowed = true,
+                code = RideResponseCode.Ok
             };
         }
 

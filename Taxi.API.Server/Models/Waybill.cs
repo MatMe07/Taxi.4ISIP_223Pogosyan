@@ -25,9 +25,7 @@ public partial class Waybill
 
     public DateTime MedcheckAt { get; set; }
 
-    public string MedcheckResult { get; set; }
-
-    public string MedcheckComment { get; set; }
+    public bool MedcheckStateOk { get; set; }
 
     public int FuelStartLiters { get; set; }
 

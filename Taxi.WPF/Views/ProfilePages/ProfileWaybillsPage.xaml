@@ -1,0 +1,90 @@
+<Page x:Class="Taxi.WPF.Views.ProfilePages.ProfileWaybillsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:local="clr-namespace:Taxi.WPF.ViewModels.ProfileViewModels"
+      xmlns:localConverters="clr-namespace:Taxi.WPF.Converters"
+      xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+      mc:Ignorable="d"
+      d:DataContext="{d:DesignInstance {x:Type local:ProfileWaybillsViewModel}}"
+      d:DesignHeight="450" d:DesignWidth="600"
+      Title="ProfileWaybillsPage">
+
+    <Page.Resources>
+        <localConverters:BoolToVisibilityConverter x:Key="boolToVisibilityConverter"/>
+    </Page.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid>
+            <TextBlock Style="{DynamicResource AppTextBlockTitle}" VerticalAlignment="Center">Путевые листы</TextBlock>
+            <Button Content="Открыть смену" Style="{DynamicResource SecondaryButtonBased}"
+                    Height="32"  Padding="12 0" HorizontalAlignment="Right" VerticalAlignment="Center"
+                    Command="{Binding BtnCreateWaybill}"
+                    Visibility="{Binding CanOpenShift, Converter={StaticResource boolToVisibilityConverter}}"/>
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="0 10 0 0">
+            <ItemsControl ItemsSource="{Binding Waybills}"
+                     HorizontalContentAlignment="Stretch"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{DynamicResource borderCarts}" Margin="0 0 0 8" Padding="12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <materialDesign:PackIcon Kind="FileDocumentOutline"
+                                                         Width="50" Height="50" VerticalAlignment="Center"
+                                                         Foreground="{DynamicResource IconBrush}"/>
+
+                                <StackPanel Grid.Column="1" Margin="10 0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Number}"
+                                                   Style="{DynamicResource AppTextBlockTitle}"
+                                                   FontSize="15"/>
+                                        <TextBlock Text="{Binding StatusText}"
+                                                   Style="{DynamicResource AppTextBlockCaption}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="10 0 0 0"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding VehicleText}"
+                                               Style="{DynamicResource AppTextBlockCaption}"/>
+                                    <TextBlock Text="{Binding PeriodText}"
+                                               Style="{DynamicResource AppTextBlockCaption}"/>
+                                    <TextBlock Text="{Binding FuelText}"
+                                               Style="{DynamicResource AppTextBlockCaption}"/>
+                                </StackPanel>
+
+                                <Button Grid.Column="2"
+                                        Content="Закрыть смену"
+                                        Style="{DynamicResource SecondaryButtonBased}"
+                                        Height="32"
+                                        Padding="12 0"
+                                        VerticalAlignment="Center"
+                                        CommandParameter="{Binding}"
+                                        Command="{Binding DataContext.BtnCloseWaybill, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        Visibility="{Binding CanClose, Converter={StaticResource boolToVisibilityConverter}}"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Text="Путевых листов пока нет"
+                       Style="{DynamicResource AppTextBlockCaption}"
+                       VerticalAlignment="Top"
+                       Margin="5 15"
+                       Visibility="{Binding HasNoWaybills, Converter={StaticResource boolToVisibilityConverter}}"/>
+        </Grid>
+    </Grid>
+</Page>

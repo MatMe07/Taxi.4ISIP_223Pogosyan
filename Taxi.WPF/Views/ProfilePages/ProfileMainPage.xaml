@@ -11,7 +11,7 @@
       MinWidth="400"
       Title="ProfileMainPage">
 
-    <Grid HorizontalAlignment="Center">
+    <Grid >
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"></RowDefinition>
             <RowDefinition Height="*"></RowDefinition>

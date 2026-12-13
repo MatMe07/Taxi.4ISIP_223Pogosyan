@@ -707,14 +707,7 @@ public partial class TaxiBaseContext : DbContext
             entity.Property(e => e.MedcheckAt)
                 .HasColumnType("datetime")
                 .HasColumnName("medcheck_at");
-            entity.Property(e => e.MedcheckComment)
-                .IsRequired()
-                .HasMaxLength(255)
-                .HasColumnName("medcheck_comment");
-            entity.Property(e => e.MedcheckResult)
-                .IsRequired()
-                .HasMaxLength(255)
-                .HasColumnName("medcheck_result");
+            entity.Property(e => e.MedcheckStateOk).HasColumnName("medcheck_state_ok");
             entity.Property(e => e.Number)
                 .IsRequired()
                 .HasMaxLength(255)

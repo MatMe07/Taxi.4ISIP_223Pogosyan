@@ -42,10 +42,7 @@ namespace Taxi.WPF.ViewModels.ManagerViewModels
         private int _selectedIndexTC = 0;
         public int SelectedIndexTC
         {
-            get
-            {
-                return _selectedIndexTC;
-            }
+            get => _selectedIndexTC;
             set
             {
                 _selectedIndexTC = value;

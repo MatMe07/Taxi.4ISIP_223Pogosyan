@@ -14,7 +14,8 @@ namespace Taxi.WPF.Views
         {
             InitializeComponent();
             this.DataContext = profileView;
-            profileView.frameMain = frameProfilePage;
+            profileView.FrameMain = frameProfilePage;
+            Loaded += (_, _) => profileView.LoadedData();
             frameProfilePage.Navigate(profileMainPage);
 
         }
