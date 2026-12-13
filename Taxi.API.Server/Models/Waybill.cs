@@ -35,7 +35,7 @@ public partial class Waybill
 
     public virtual DriverProfile Driver { get; set; }
 
-    public virtual ICollection<Shift> Shifts { get; set; } = new List<Shift>();
+    public virtual Shift Shift { get; set; }
 
     public virtual Vehicle Vehicle { get; set; }
 }

@@ -298,6 +298,31 @@ body {
     transition: transform var(--hold-duration, 1.5s) linear;
 }
 
+.btn-confirm.loading {
+    cursor: default;
+    pointer-events: none;
+}
+
+.btn-confirm.loading::after {
+    content: "";
+    order: -1;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-right: 8px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    z-index: 2;
+    animation: line-spin 0.7s linear infinite;
+}
+
+@keyframes line-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 .driver-route-box {
     margin-top: 10px;
     border-radius: 20px;

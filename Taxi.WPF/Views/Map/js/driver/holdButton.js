@@ -16,6 +16,8 @@ function setupHold(button, onComplete, duration = 1500) {
     };
 
     const start = event => {
+        if (button.classList.contains('loading')) return;
+
         if (!driverIsAllowed) {
             ShowSnackbar(messageIsAllowed);
             // driverElements.lineBtn.classList.remove('holding');

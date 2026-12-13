@@ -65,7 +65,7 @@ public partial class TaxiBaseContext : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Data Source=(localdb)\\MSSQLLocalDB;Initial Catalog=TaxiBase;Integrated Security=True;Encrypt=True");
+        => optionsBuilder.UseSqlServer("Data Source=(localdb)\\MSSQLLocalDB;Initial Catalog=TaxiBase;Integrated Security=True");
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -508,6 +508,8 @@ public partial class TaxiBaseContext : DbContext
 
             entity.ToTable("shift");
 
+            entity.HasIndex(e => e.WaybillId, "PK_shift").IsUnique();
+
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.ClosedAt)
                 .HasColumnType("datetime")
@@ -518,10 +520,10 @@ public partial class TaxiBaseContext : DbContext
             entity.Property(e => e.OrdersCount).HasColumnName("orders_count");
             entity.Property(e => e.WaybillId).HasColumnName("waybill_id");
 
-            entity.HasOne(d => d.Waybill).WithMany(p => p.Shifts)
-                .HasForeignKey(d => d.WaybillId)
+            entity.HasOne(d => d.Waybill).WithOne(p => p.Shift)
+                .HasForeignKey<Shift>(d => d.WaybillId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_shift_waybill");
+                .HasConstraintName("FK_shift_waybill1");
         });
 
         modelBuilder.Entity<Tariff>(entity =>

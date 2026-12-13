@@ -26,7 +26,6 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
         //private readonly OrderService orderService;
 
         private readonly RoutingService routingService;
-
         private RoutePoint _driverAddress = new();
         private RouteInfo _routeInfoDriverToPoint = new();
         private GetDriverRequest? _request;
@@ -49,7 +48,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
 
             hubConnect.BindingAllMethodsInInterface<IDriverContract>(this);
             hubConnect.BindingAllMethodsInInterface<IGeneralContract>(this);
-
+            //hubConnect.ConnectionClosed += OnHubConnectionClosed;
 
         }
 
@@ -74,11 +73,15 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
             {
                 case "ready":
                     {
-                        var response = await poezdkaService.TryToConnectAsync();
-                        CallJsAsync("tryToOnline", response);
+
                         await SentDefaultSettings();
                         break;
                     }
+                case "TryToOnline":
+                    var response = await poezdkaService.TryToConnectAsync();
+                    Debug.WriteLine(response);
+                    CallJsAsync("tryToOnline", response);
+                    break;
                 case "driverAddressCoord":
                     {
                         await SelectPointAsync(root.GetProperty("address_coord").Deserialize<List<double>>() ?? [], "", IsCoord: true);
@@ -89,7 +92,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
 
                         if (bool.TryParse( root.GetProperty("status").GetString(), out bool status))
                         {
-                            Debug.WriteLine(status);
+                            //Debug.WriteLine(status);
 
                             try
                             {
@@ -100,7 +103,6 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
                                 else
                                 {
                                      await hubConnect.DisconnectAsync();
-
                                 }
                             }
                             catch (Exception ex)
@@ -163,6 +165,17 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
                 
             }
         }
+        //public async Task OnHubConnectionClosed(Exception? exception)
+        //{
+        //    await Application.Current.Dispatcher.InvokeAsync(() =>
+        //        CallJsAsync("hubConnectionLost", new
+        //        {
+        //            message = "Соединение с сервером прервано"
+        //        }));
+
+        //}
+
+
         private async Task StartTripAsync()
         {
             await hubConnect.StartTripAsync(_request.OrderId);
@@ -311,7 +324,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
 
         public async Task OrderAssigned()
         {
-            await Application.Current.Dispatcher.InvokeAsync(() =>
+            await  Application.Current.Dispatcher.InvokeAsync(() =>
             {
                 CallJsAsync("orderAssigned", new { });
             });

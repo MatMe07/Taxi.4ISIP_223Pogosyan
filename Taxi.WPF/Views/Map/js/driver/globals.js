@@ -18,6 +18,8 @@ let driverBalance = 154.75;
 let driverOrdersCount = 4;
 let offerTimer = null;
 let driverStatusOnline = false;
+let linePending = false;
+let linePendingTimeout = null;
 let driverAddress = new Address();
 let IsDriverNotBusy = true;
 

@@ -50,12 +50,7 @@ namespace Taxi.API.Server.Services
 
             driverIdWithoutCanceling = userIds.Except(skippedDrivers);
 
-            if (driverIdWithoutCanceling.Any())
-                return driverIdWithoutCanceling.First();
-
-
-            return 0;
-
+            return driverIdWithoutCanceling.Any() ? driverIdWithoutCanceling.First() : 0;
         }
 
         public async Task<int?> FindAndLockDriver(int orderId, string tarriffName)
@@ -139,28 +134,24 @@ namespace Taxi.API.Server.Services
         public void SetOfferDriverStatus(int userId, int orderId)
         {
             _cache._activeDriversIds.AddOrUpdate(userId,
-                drivStatus => new DriverState(userId, DriverStatus.Offered, DateTimeOffset.UtcNow, orderId, DateTimeOffset.UtcNow.AddSeconds(6)),
-                (drivStatus, oldValue) => oldValue with { Status = DriverStatus.Offered, OfferOrderId = orderId, OfferExpiresAt = DateTimeOffset.UtcNow.AddSeconds(6) }
+                _ => new DriverState(userId, DriverStatus.Offered, DateTimeOffset.UtcNow, orderId, DateTimeOffset.UtcNow.AddSeconds(6)),
+                (_, oldValue) => oldValue with { Status = DriverStatus.Offered, OfferOrderId = orderId, OfferExpiresAt = DateTimeOffset.UtcNow.AddSeconds(6) }
                 );
         }
         public bool TryClearOfferDriverStatus(int orderId,int userId)
         {
-            if (_cache._activeDriversIds.TryGetValue(userId, out var current))
+            if (!_cache._activeDriversIds.TryGetValue(userId, out var current)) return false;
+            if (current.Status != DriverStatus.Offered || current.OfferOrderId != orderId)
+                return false;
+            var next = current with
             {
-                if (current.Status != DriverStatus.Offered || current.OfferOrderId != orderId)
-                    return false;
-                var next = current with
-                {
-                    Status = DriverStatus.Free,
-                    UpdateAt = DateTimeOffset.UtcNow,
-                    OfferOrderId = null,
-                    OfferExpiresAt = null
-                };
-                if (_cache._activeDriversIds.TryUpdate(userId, next, current))
-                    return true;
-            }
-            return false;
-                //_cache._activeDriversIds.AddOrUpdate(userId,
+                Status = DriverStatus.Free,
+                UpdateAt = DateTimeOffset.UtcNow,
+                OfferOrderId = null,
+                OfferExpiresAt = null
+            };
+            return _cache._activeDriversIds.TryUpdate(userId, next, current);
+            //_cache._activeDriversIds.AddOrUpdate(userId,
                 //drivStatus => new DriverState(userId, DriverStatus.Free, DateTimeOffset.UtcNow),
                 //(drivStatus, oldValue) => oldValue with {Status = DriverStatus.Free, OfferOrderId = null, OfferExpiresAt = null }
                 //);

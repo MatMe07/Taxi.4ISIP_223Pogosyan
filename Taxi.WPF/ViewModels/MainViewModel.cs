@@ -45,14 +45,13 @@ namespace Taxi.WPF.ViewModels
         {
             get
             {
-                return _commandOpenProfile ??
-                    (_commandOpenProfile = new RelayCommand(obj =>
+                return _commandOpenProfile ??= new RelayCommand(obj =>
                     {
                         if (!CheckUserAuth().Result) return;
                         RowFrame = 1;
                         frameMain.Navigate(profilePage);
                     }
-                    ));
+                );
             }
         }
         private bool _isBlurVisible = false;
@@ -139,13 +138,12 @@ namespace Taxi.WPF.ViewModels
         {
             get
             {
-                return _btnThemsCommand ??
-                    (_btnThemsCommand = new RelayCommand(obj =>
-                    {
-                        string style = AppSettings.Instance.Theme == "light" ? "dark" : "light";
-                        AppSettings.Instance.Theme = style;
-                        _configurationSerivce.ChangeThems();
-                    }));
+                return _btnThemsCommand ??= new RelayCommand(obj =>
+                {
+                    string style = AppSettings.Instance.Theme == "light" ? "dark" : "light";
+                    AppSettings.Instance.Theme = style;
+                    _configurationSerivce.ChangeThems();
+                });
             }
         }
         private RelayCommand _btnIconClickCommand;
@@ -154,11 +152,10 @@ namespace Taxi.WPF.ViewModels
         {
             get
             {
-                return _btnIconClickCommand ??
-                    (_btnIconClickCommand = new RelayCommand(obj =>
-                    {
-                        LoadNextPageRoleId();
-                    }));
+                return _btnIconClickCommand ??= new RelayCommand(obj =>
+                {
+                    LoadNextPageRoleId();
+                });
             }
         }
 
@@ -167,7 +164,6 @@ namespace Taxi.WPF.ViewModels
             ProfilePage profilePage, ManagerAutoPage managerAutoPage,
             AdministratorPage administratorPage, IAuthService authService,
             DriverMapPage driverMapPage
-            
             )
         {
             this.profilePage = profilePage;

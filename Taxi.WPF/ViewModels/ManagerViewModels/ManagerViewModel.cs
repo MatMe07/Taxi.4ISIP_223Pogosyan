@@ -12,7 +12,7 @@ namespace Taxi.WPF.ViewModels.ManagerViewModels
 {
     public class ManagerViewModel : ViewModelBase
     {
-        public Frame frameMain { get; set; }
+        public Frame? frameMain { get; set; }
 
         private DataCarsPage carsPage;
         private ReportsManagerPage reportsManagerPage;

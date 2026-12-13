@@ -20,7 +20,8 @@ namespace Taxi.API.Server.Services
             if (driver == null) return null;
             Debug.WriteLine(driver.Id);
 
-            var waybill = await _context.Waybills.Where(w => w.DriverId == driver.Id).OrderByDescending(w => w.Id).FirstOrDefaultAsync();
+            var waybill = await _context.Waybills.Where(w => w.DriverId == driver.Id).OrderByDescending(w => w.Id)
+                .Include(waybill => waybill.Shift).FirstOrDefaultAsync();
 
             if (waybill == null || waybill?.ReturnTime != null)
                 return new RideResponse
@@ -29,9 +30,14 @@ namespace Taxi.API.Server.Services
                     isAllowed = false
                 };
             DateTime endWaybill = waybill.StartedAt.Add(TimeSpan.FromHours(24));
-            if (DateTime.Now >= endWaybill)
+            var now = DateTime.UtcNow;
+            if (now >= endWaybill)
             {
                 waybill.ReturnTime = endWaybill;
+                var shift = waybill.Shift;
+                shift.ClosedAt = now;
+                shift.OrdersCount = await _context.Orders.CountAsync(o => o.DriverId == driver.Id && o.CancelledAt == null && o.CreatedAt >= shift.OpenedAt && o.CreatedAt <= now);
+
                 await _context.SaveChangesAsync();
                 return new RideResponse
                 {
@@ -53,6 +59,30 @@ namespace Taxi.API.Server.Services
                     message = "Не пройден медосмотр",
                     isAllowed = false
                 };
+            if (waybill?.Shift is null)
+            {
+                var shiftNew = new Shift
+                {
+                    Waybill = waybill,
+                    OpenedAt = DateTime.UtcNow
+                };
+                _context.Shifts.Add(shiftNew);
+                await _context.SaveChangesAsync();
+            }
+            else
+            {
+                if ( waybill?.Shift.ClosedAt is not null)
+                {
+                    return new RideResponse
+                    {
+                        message = "Смена закрыта",
+                        isAllowed = false
+                    };
+                }
+
+            }
+
+
             return new RideResponse
             {
                 message = "Ok",

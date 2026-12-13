@@ -17,13 +17,13 @@ using Taxi.Core.SharedHub;
 namespace Taxi.API.Server.Hubs
 {
     [Authorize]
-    public class RideHub(TaxiBaseContext context, ILogger<RideHub> logger, IMemoryCache cache, OrderService orderService, DriverAssignmentService driverAssignment) : Hub<IRideContract> 
+    public class RideHub(TaxiBaseContext context, ILogger<RideHub> logger, IMemoryCache cache, DriverAssignmentService driverAssignment) : Hub<IRideContract> 
     {
         private readonly TaxiBaseContext _context = context;
         private readonly ILogger<RideHub> _logger = logger;
         private readonly IMemoryCache _cache = cache;
         private readonly DriverAssignmentService _driverAssignment = driverAssignment;
-        private readonly OrderService _orderService = orderService;
+        //private readonly OrderService _orderService = orderService;
 
         public override async Task OnConnectedAsync()
         {
@@ -41,23 +41,20 @@ namespace Taxi.API.Server.Hubs
 
             if (roleId == 2)
             {
-                var waybill = await _context.Waybills.Include(w => w.Shifts).FirstOrDefaultAsync(w => w.ReturnTime == null && w.Driver.UserId == userId);
+                var waybill = await _context.Waybills.Include(w => w.Shift).FirstOrDefaultAsync(w => w.ReturnTime == null && w.Driver.UserId == userId);
 
                 if (waybill == null)
                 {
                     Context.Abort();
                     return;
                 }
-                if (!waybill.Shifts.Any(s => s.ClosedAt == null))
+                var shift = waybill.Shift;
+                if (shift != null && shift.ClosedAt != null)
                 {
-                    var shiftNew = new Shift
-                    {
-                        Waybill = waybill,
-                        OpenedAt = DateTime.UtcNow
-                    };
-                     _context.Shifts.Add(shiftNew);
-                    await _context.SaveChangesAsync();
+                    Context.Abort();
+                    return;
                 }
+
             }
             await base.OnConnectedAsync();
         }
@@ -237,7 +234,7 @@ namespace Taxi.API.Server.Hubs
 
         public override async Task OnDisconnectedAsync(Exception? exception)
         {
-            if (!int.TryParse(Context.UserIdentifier, out int userId)) return;
+            if (!int.TryParse(Context.UserIdentifier, out var userId)) return;
 
             if (!int.TryParse(Context.User?.FindFirst(ClaimTypes.Role)?.Value, out int roleId)) return;
             _logger.LogInformation(
@@ -247,18 +244,35 @@ namespace Taxi.API.Server.Hubs
                 roleId,
                 exception?.Message ?? "None"
             );
+
             if (roleId == 2)
             {
                 
-                var driver = await _context.DriverProfiles.Include(s => s.Waybills).ThenInclude(s => s.Shifts).FirstOrDefaultAsync(d => d.UserId == userId);
-                var shift = await _context.Shifts.Include(s => s.Waybill).Where(s => s.Waybill.DriverId == driver.Id && s.ClosedAt == null)
-                    .OrderByDescending(s => s.OpenedAt)
-                    .FirstOrDefaultAsync();
-                var now = DateTime.UtcNow;
-                shift.ClosedAt = now;
-                shift.OrdersCount = await _context.Orders.CountAsync(o => o.DriverId == driver.Id && o.CancelledAt == null && o.CreatedAt >= shift.OpenedAt && o.CreatedAt <= now);
-                _driverAssignment._cache._activeDriversIds.TryRemove(driver.UserId, out _);
-                await _context.SaveChangesAsync();
+                var driver = await _context.DriverProfiles.Include(s => s.Waybills).ThenInclude(s => s.Shift).FirstOrDefaultAsync(d => d.UserId == userId);
+                var waybill = await _context.Waybills.Where(w => w.DriverId == driver.Id).OrderByDescending(w => w.Id)
+                    .Include(waybill => waybill.Shift).FirstOrDefaultAsync();
+
+                if (waybill != null || waybill?.ReturnTime == null)
+                {
+
+                    var now = DateTime.UtcNow;
+                    
+                    if (waybill?.StartedAt.AddHours(24) <= now)
+                    {
+                        var shift = waybill.Shift;
+                        if (shift != null)
+                        {
+                            //await _context.Shifts.Include(s => s.Waybill).Where(s => s.Waybill.DriverId == driver.Id && s.ClosedAt == null)
+                            //    .OrderByDescending(s => s.OpenedAt)
+                            //    .FirstOrDefaultAsync();
+                            shift.ClosedAt = now;
+                            shift.OrdersCount = await _context.Orders.CountAsync(o => o.DriverId == driver.Id && o.CancelledAt == null && o.CreatedAt >= shift.OpenedAt && o.CreatedAt <= now);
+                            await _context.SaveChangesAsync();
+
+                        }
+                    }
+                }
+
             }
             _driverAssignment.RemoveStatusDriver(int.Parse(Context.UserIdentifier));
             await base.OnDisconnectedAsync(exception);

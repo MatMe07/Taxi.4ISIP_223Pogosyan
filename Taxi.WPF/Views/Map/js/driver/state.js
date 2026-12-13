@@ -101,10 +101,35 @@ function setDriverState(nextState) {
 
     }
 }
+function setLineButtonLoading(isLoading) {
+    linePending = isLoading;
+    driverElements.lineBtn.classList.toggle('loading', isLoading);
+    // driverElements.lineBtn.setAttribute('aria-busy', String(isLoading));
+
+    if (isLoading) {
+        driverElements.lineBtnText.textContent = 'Подключение…';
+
+        clearTimeout(linePendingTimeout);
+        linePendingTimeout = setTimeout(() => {
+            setLineButtonLoading(false);
+            ShowSnackbar('Сервер не ответил. Попробуйте ещё раз.');
+        }, 10000);
+    } else {
+        clearTimeout(linePendingTimeout);
+        linePendingTimeout = null;
+
+        const isOffline = driverState === DRIVER_STATE.OFFLINE;
+        driverElements.lineBtnText.textContent = isOffline ? 'На линию' : 'Завершить';
+    }
+}
+
 function holdingEndOnComplete() {
     console.info("holdingEndOnComplete");
     if (driverState === DRIVER_STATE.OFFLINE) {
-        setDriverState(DRIVER_STATE.WAITING);
+        if (linePending) return;
+
+        setLineButtonLoading(true);
+        postToHost({type:"TryToOnline"})
     } else if (driverState === DRIVER_STATE.WAITING) {
         setDriverState(DRIVER_STATE.OFFLINE);
     }

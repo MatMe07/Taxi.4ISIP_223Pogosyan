@@ -15,10 +15,10 @@ namespace Taxi.WPF.Services.HubServices
 {
     public class RideHubService  : IAsyncDisposable
     {
-        private HubConnection _hubConnection;
-
-        public event Action<string>? OnMessageReceived;
-        public List<IDisposable> _subscriptions = new();
+        private readonly HubConnection _hubConnection;
+        public event Func<Exception?, Task>? ConnectionClosed;
+        //public event Action<string>? OnMessageReceived;
+        public List<IDisposable> _subscriptions = [];
         private CancellationTokenSource _cts;
 
         public RideHubService(string baseAddress)
@@ -30,6 +30,10 @@ namespace Taxi.WPF.Services.HubServices
                 options.AccessTokenProvider = () => Task.FromResult(AppSettings.Instance.userSession.access_token.AccesToken);
             })
                 .WithStatefulReconnect().Build();
+            //_hubConnection.Closed += async error =>
+            //{
+            //    await ConnectionClosed?.Invoke(error);
+            //};
             //BindingAllMethodsInInterface<IRideContract>(this);
         }
 
@@ -148,7 +152,17 @@ namespace Taxi.WPF.Services.HubServices
             _cts = CancellationTokenSource.CreateLinkedTokenSource(token);
             if (_hubConnection.State == HubConnectionState.Disconnected)
             {
-                await _hubConnection.StartAsync(_cts.Token);
+                try
+                {
+                    await _hubConnection.StartAsync(_cts.Token);
+                }
+                catch (Exception ex)
+                {
+                    ConnectionClosed?.Invoke(ex);
+                    throw; 
+                }
+                if (_hubConnection.State != HubConnectionState.Connected)
+                    ConnectionClosed?.Invoke(null);
                 if (isDriver)
                 {
                     UpdateStatusDriverAsync(_cts.Token);
