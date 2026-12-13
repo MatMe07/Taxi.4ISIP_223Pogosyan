@@ -25,6 +25,66 @@ namespace Taxi.API.Server.Hubs
         private readonly DriverAssignmentService _driverAssignment = driverAssignment;
         //private readonly OrderService _orderService = orderService;
 
+
+        private async Task<DateTimeOffset?> GetActiveWaybillEndAsync(int userId)
+        {
+            var driver = await _context.DriverProfiles.FirstOrDefaultAsync(d => d.UserId == userId);
+            if (driver == null) return null;
+            var waybill = await _context.Waybills
+                .Where(w => w.DriverId == driver.Id && w.ReturnTime == null)
+                .OrderByDescending(w => w.Id)
+                .FirstOrDefaultAsync();
+            if (waybill == null) return null;
+            return new DateTimeOffset(waybill.StartedAt.AddHours(24));
+        }
+
+        private async Task<bool> TryExpireWaybillAsync(int userId)
+        {
+            var driver = await _context.DriverProfiles.FirstOrDefaultAsync(d => d.UserId == userId);
+            if (driver == null) return false;
+            var waybill = await _context.Waybills.Include(w => w.Shift)
+                .Where(w => w.DriverId == driver.Id && w.ReturnTime == null)
+                .OrderByDescending(w => w.Id)
+                .FirstOrDefaultAsync();
+            if (waybill == null) return false;
+
+            var endsAt = waybill.StartedAt.AddHours(24);
+            var now = DateTime.UtcNow;
+            if (now < endsAt) return false;
+
+            waybill.ReturnTime = endsAt;
+            var shift = waybill.Shift;
+            if (shift != null && shift.ClosedAt == null)
+            {
+                shift.ClosedAt = now;
+                shift.OrdersCount = await _context.Orders.CountAsync(o =>
+                    o.DriverId == driver.Id && o.CancelledAt == null &&
+                    o.CreatedAt >= shift.OpenedAt && o.CreatedAt <= now);
+            }
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        private async Task ExpireAndAbortAsync(int userId)
+        {
+            await TryExpireWaybillAsync(userId);
+            _driverAssignment.RemoveStatusDriver(userId);
+            await Clients.Caller.WaybillExpired("Путевой лист истек. Создайте новый путевой лист");
+            Context.Abort();
+        }
+
+        private async Task TryFreeDriverAsync(int userId)
+        {
+            if (!_driverAssignment._cache._activeDriversIds.ContainsKey(userId)) return;
+            var endsAt = await GetActiveWaybillEndAsync(userId);
+            if (endsAt == null || DateTimeOffset.UtcNow >= endsAt)
+            {
+                await ExpireAndAbortAsync(userId);
+                return;
+            }
+            _driverAssignment.SetDriverStatus(userId, DriverStatus.Free);
+        }
+
         public override async Task OnConnectedAsync()
         {
             if (!int.TryParse(Context.UserIdentifier, out int userId)) return;
@@ -55,6 +115,14 @@ namespace Taxi.API.Server.Hubs
                     return;
                 }
 
+                var endsAt = new DateTimeOffset(waybill.StartedAt.AddHours(24));
+                if (DateTimeOffset.UtcNow >= endsAt)
+                {
+                    await ExpireAndAbortAsync(userId);
+                    return;
+                }
+                if (_driverAssignment._cache._activeDriversIds.ContainsKey(userId))
+                    _driverAssignment.SetDriverStatus(userId, endsAt);
             }
             await base.OnConnectedAsync();
         }
@@ -119,7 +187,7 @@ namespace Taxi.API.Server.Hubs
                 await _context.SaveChangesAsync();
             }
             if (order?.DriverId != null)
-                _driverAssignment.SetDriverStatus(order.Driver.UserId, DriverStatus.Free);
+                await TryFreeDriverAsync(order.Driver.UserId);
 
             await Clients.OthersInGroup(groupname).CancelOrder(orderID);
             await RemoveFromGroup(groupname);
@@ -139,10 +207,38 @@ namespace Taxi.API.Server.Hubs
         }
 
 
-        public void UpdateStatusDriver()
+        public async Task UpdateStatusDriver()
         {
+            if (!int.TryParse(Context.UserIdentifier, out int userId)) return;
             _logger.LogInformation("UpdateStatusDriver | {UserID}", Context.UserIdentifier);
-            _driverAssignment.UpdateStatusDriver(int.Parse(Context.UserIdentifier));   
+
+            _driverAssignment._cache._activeDriversIds.TryGetValue(userId, out var state);
+
+            if (state != null && state.Status == DriverStatus.Busy)
+            {
+                _driverAssignment.UpdateStatusDriver(userId);
+                return;
+            }
+
+            var endsAt = state?.WaybillEndsAt;
+            if (endsAt == null)
+            {
+                endsAt = await GetActiveWaybillEndAsync(userId);
+                if (endsAt == null)
+                {
+                    await ExpireAndAbortAsync(userId);
+                    return;
+                }
+                _driverAssignment.SetDriverStatus(userId, endsAt.Value);
+            }
+
+            if (DateTimeOffset.UtcNow >= endsAt.Value)
+            {
+                await ExpireAndAbortAsync(userId);
+                return;
+            }
+
+            _driverAssignment.UpdateStatusDriver(userId);
         }
 
         public async Task SendClientAcceptOrder(int orderId, int driverId, RoutePoint pointDriver)
@@ -302,7 +398,7 @@ namespace Taxi.API.Server.Hubs
             await Groups.RemoveFromGroupAsync(Context.ConnectionId, groupName);
 
             if (roleId == 2)
-                _driverAssignment.SetDriverStatus(userId, DriverStatus.Free);
+                await TryFreeDriverAsync(userId);
 
         }
     }

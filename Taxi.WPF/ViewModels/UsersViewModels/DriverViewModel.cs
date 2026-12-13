@@ -330,5 +330,21 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
             });
         }
 
+        public async Task WaybillExpired(string message)
+        {
+            await Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                CallJsAsync("waybillExpired", new { message });
+            });
+            try
+            {
+                await hubConnect.DisconnectAsync();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Disconnect after WaybillExpired: {ex.Message}");
+            }
+        }
+
     }
 }

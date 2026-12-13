@@ -29,13 +29,14 @@ namespace Taxi.API.Server.Services
                     message = "Нет актуального путевого листа",
                     isAllowed = false
                 };
-            DateTime endWaybill = waybill.StartedAt.Add(TimeSpan.FromHours(24));
-            var now = DateTime.UtcNow;
+            var endWaybill = new DateTimeOffset( waybill.StartedAt.Add(TimeSpan.FromHours(24)));
+            var now = DateTimeOffset.UtcNow;
             if (now >= endWaybill)
             {
-                waybill.ReturnTime = endWaybill;
+                waybill.ReturnTime = endWaybill.DateTime;
+                Debug.WriteLine(endWaybill);
                 var shift = waybill.Shift;
-                shift.ClosedAt = now;
+                shift.ClosedAt = now.DateTime;
                 shift.OrdersCount = await _context.Orders.CountAsync(o => o.DriverId == driver.Id && o.CancelledAt == null && o.CreatedAt >= shift.OpenedAt && o.CreatedAt <= now);
 
                 await _context.SaveChangesAsync();

@@ -122,7 +122,14 @@ namespace Taxi.API.Server.Services
                 (drivStatus, oldValue) => oldValue with { UpdateAt = DateTimeOffset.UtcNow }
                 );
             _cache._activeDriversIds.TryGetValue(userId, out var driver);
-            Debug.WriteLine($"{userId}: {driver.Status}");
+            Debug.WriteLine($"{userId}: {driver.Status} | endWaybillAt: {driver.WaybillEndsAt}");
+        }
+        public void SetDriverStatus(int userId, DateTimeOffset endsAt)
+        {
+            _cache._activeDriversIds.AddOrUpdate(userId,
+                _ => new DriverState(userId, DriverStatus.Free, DateTimeOffset.UtcNow, WaybillEndsAt: endsAt),
+                (_, oldValue) => oldValue with { WaybillEndsAt = endsAt }
+                );
         }
         public void SetDriverStatus(int userId, DriverStatus status)
         {

@@ -28,7 +28,7 @@ namespace Taxi
         Busy,
         Offered
     }
-    public record DriverState(int UserId, DriverStatus Status, DateTimeOffset UpdateAt, int? OfferOrderId = null, DateTimeOffset? OfferExpiresAt =null);
+    public record DriverState(int UserId, DriverStatus Status, DateTimeOffset UpdateAt, int? OfferOrderId = null, DateTimeOffset? OfferExpiresAt =null, DateTimeOffset? WaybillEndsAt = null);
     public class MemoryCache(IMemoryCache memoryCache)
     {
         private readonly IMemoryCache _cache = memoryCache;

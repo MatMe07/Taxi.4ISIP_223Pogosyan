@@ -13,5 +13,6 @@ namespace Taxi.Core.SharedHub
         Task NewOrder(GetDriverRequest driverRequest);
         Task TimeIsUp();
         Task OrderAssigned();
+        Task WaybillExpired(string message);
     }
 }
