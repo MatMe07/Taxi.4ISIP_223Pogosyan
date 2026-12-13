@@ -6,6 +6,8 @@ using System.Threading.Tasks;
 
 namespace Taxi.Core.Models.DB
 {
+    public record ClientStatsDto(decimal Rating, int OrderCount);
+
     public class ClientProfileDTO
     {
         public int Id { get; set; }

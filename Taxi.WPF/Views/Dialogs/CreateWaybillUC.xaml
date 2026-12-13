@@ -78,27 +78,17 @@
                     </ComboBox>
                     <TextBlock Text="Нет свободных автомобилей"
                                Style="{DynamicResource AppTextBlockCaption}"
-                               Foreground="{DynamicResource DangerBrush}"
-                               Margin="0 6 0 0"
+                               Foreground="{DynamicResource DangerBrush}" Margin="0 6 0 0"
                                Visibility="{Binding HasNoVehicles, Converter={StaticResource boolToVisibilityConverter}}"/>
 
                     <TextBlock Text="Топливо на выезде, л *" Style="{DynamicResource AppFieldLabel}" Margin="0 14 0 2"/>
-                    <TextBox Style="{StaticResource AppTextBox}"
-                             materialDesign:HintAssist.Hint="0"
+                    <TextBox Style="{StaticResource AppTextBox}" materialDesign:HintAssist.Hint="0"
                              Text="{Binding FuelStartLiters, UpdateSourceTrigger=PropertyChanged}"/>
 
                     <TextBlock Text="Комментарий по техсостоянию" Style="{DynamicResource AppFieldLabel}" Margin="0 14 0 2"/>
-                    <TextBox Style="{StaticResource AppTextBox}"
-                             AcceptsReturn="True"
-                             TextWrapping="Wrap"
-                             MinHeight="70"
-                             VerticalContentAlignment="Top"
-                             materialDesign:HintAssist.Hint="Необязательно"
+                    <TextBox Style="{StaticResource AppTextBox}" AcceptsReturn="True"
+                             TextWrapping="Wrap" MinHeight="70" VerticalContentAlignment="Top" materialDesign:HintAssist.Hint="Необязательно"
                              Text="{Binding TechComment, UpdateSourceTrigger=PropertyChanged}"/>
-
-                    <TextBlock Text="Техсостояние и медосмотр проверяются автоматически при отправке."
-                               Style="{DynamicResource AppTextBlockCaption}"
-                               Margin="0 14 0 0"/>
                 </StackPanel>
             </ScrollViewer>
 

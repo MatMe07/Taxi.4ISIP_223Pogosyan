@@ -66,7 +66,7 @@ namespace Taxi.WPF.ViewModels.ProfileViewModels
                     Waybills.Add(item);
 
                 HasNoWaybills = Waybills.Count == 0;
-                CanOpenShift = !Waybills.Any(w => w.ReturnTime == null);
+                CanOpenShift = Waybills.All(w => w.ReturnTime != null);
             }
             catch (Exception ex)
             {
@@ -83,8 +83,7 @@ namespace Taxi.WPF.ViewModels.ProfileViewModels
         {
             if (!CanOpenShift) return;
 
-            var dialogViewModel = _createWaybillUC.DataContext as CreateWaybillViewModel;
-            if (dialogViewModel is null) return;
+            if (_createWaybillUC.DataContext is not CreateWaybillViewModel dialogViewModel) return;
 
             dialogViewModel.Load();
             //_createWaybillUC.

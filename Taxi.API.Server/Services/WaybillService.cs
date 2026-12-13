@@ -143,9 +143,6 @@ namespace Taxi.API.Server.Services
                 return new WaybillResponse { Message = "Нет действующей медицинской справки", Code = "NoMed" };
 
             var now = DateTime.UtcNow;
-            var medcheckComment = $"{medicalDocument.DocType?.Name ?? "Медицинская справка"} №{medicalDocument.DocNumber}";
-            if (medcheckComment.Length > 255)
-                medcheckComment = medcheckComment[..255];
 
             var waybill = new Waybill
             {

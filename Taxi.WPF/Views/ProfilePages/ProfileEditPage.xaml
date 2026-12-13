@@ -9,7 +9,7 @@
       xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
       xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
       
-      d:Background="{StaticResource AppBackgroundBrush}"
+      d:Background="{DynamicResource AppBackgroundBrush}"
       d:DataContext="{d:DesignInstance {x:Type local:ProfileEditViewModel}}"
       mc:Ignorable="d" d:DesignWidth="800"
       x:Name="page"
@@ -23,105 +23,102 @@
     </Page.Resources>
 
     <Grid >
-        <Grid HorizontalAlignment="Center">
 
-            <ScrollViewer VerticalScrollBarVisibility="Auto" Grid.Row="2">
-                <StackPanel >
-                    <TextBlock  Style="{StaticResource AppTextBlockTitle}" Text="Личные данные" Margin="0 0 0 10"/>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel >
+                <TextBlock  Style="{StaticResource AppTextBlockTitle}" Text="Личные данные" Margin="0 0 0 10"/>
 
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
-                        <TextBox Grid.Row="0" Grid.Column="0" Margin="0 5 5 5" MinWidth="190"
+                    <TextBox Grid.Row="0" Grid.Column="0" Margin="0 5 5 5" MinWidth="190"
                      Style="{StaticResource AppTextBox}"
                      materialDesign:HintAssist.Hint="ФИО"
                      Text="{Binding DisplayName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
-                        <TextBox Grid.Row="0" Grid.Column="1" Margin="5 5 0 5"
+                    <TextBox Grid.Row="0" Grid.Column="1" Margin="5 5 0 5"
                      Style="{StaticResource AppTextBox}"  MinWidth="190"
                      materialDesign:HintAssist.Hint="Логин"
-                     IsReadOnly="True"
-                     IsEnabled="False"
+                     IsReadOnly="True" IsEnabled="False"
                                  ToolTip="Нельзя редактировать"
                      Text="{Binding Login}"/>
 
 
-                        <TextBox Grid.Row="1" Grid.Column="0" Margin="0 5 5 5"
+                    <TextBox Grid.Row="1" Grid.Column="0" Margin="0 5 5 5"
                      Style="{StaticResource AppTextBox}" IsEnabled="False"
                      materialDesign:HintAssist.Hint="Телефон"
                                              ToolTip="Нельзя редактировать"
                                  IsReadOnly="True"
                      Text="{Binding Phone}"/>
 
-                    </Grid>
+                </Grid>
 
-                    <Button Content="Сохранить изменения"
+                <Button Content="Сохранить изменения"
                 Style="{StaticResource buttonBased}"
                 IsEnabled="{Binding IsEnabledButton}"
                 HorizontalAlignment="Left"
                 Margin="0 15 0 0"/>
 
-                    <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0 25" />
+                <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0 25" />
 
-                    <TextBlock Style="{StaticResource AppTextBlockTitle}" Text="Безопасность" Margin="0 0 0 10"/>
+                <TextBlock Style="{StaticResource AppTextBlockTitle}" Text="Безопасность" Margin="0 0 0 10"/>
 
-                    <StackPanel Orientation="Horizontal" >
-                        <Button Content="Сменить пароль"
+                <StackPanel Orientation="Horizontal" >
+                    <Button Content="Сменить пароль"
                     Style="{StaticResource buttonBased}"
                             x:Name="ChangePasswordButton"
                     Command="{Binding OpenChangePasswordCommand}"
                     />
-                    </StackPanel>
-
                 </StackPanel>
-            </ScrollViewer>
-            <Border 
+
+            </StackPanel>
+        </ScrollViewer>
+        <Border 
                Visibility="{Binding IsChangePasswordOpen, Converter={StaticResource boolToVisibilityConverter}}"
                     Style="{DynamicResource PasswordPopupBorder}" d:Visibility="Collapsed">
-                <StackPanel>
+            <StackPanel>
 
-                    <TextBlock Style="{StaticResource AppTextBlockTitle}"
+                <TextBlock Style="{StaticResource AppTextBlockTitle}"
                            Text="Смена пароля"
                            Margin="0 0 0 15"/>
 
-                    <PasswordBox Style="{StaticResource AppPasswordBox}"
+                <PasswordBox Style="{StaticResource AppPasswordBox}"
                          materialDesign:HintAssist.Hint="Текущий пароль"
                          x:Name="passwordCur"
                          Margin="0 0 0 10" PasswordChanged="PasswordBoxCurrent_PasswordChanged"/>
 
-                    <PasswordBox Style="{StaticResource AppPasswordBox}"
+                <PasswordBox Style="{StaticResource AppPasswordBox}"
                          materialDesign:HintAssist.Hint="Новый пароль"
                          x:Name="passwordNew"
                          Margin="0 0 0 10" PasswordChanged="PasswordBoxNEW_PasswordChanged"/>
 
-                    <PasswordBox Style="{StaticResource AppPasswordBox}"
+                <PasswordBox Style="{StaticResource AppPasswordBox}"
                          materialDesign:HintAssist.Hint="Повторите новый пароль"
                                      x:Name="passwordNewConfirm"
                                      
                          Margin="0 0 0 15" PasswordChanged="PasswordBoxNewConfirm_PasswordChanged"/>
 
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Content="Отмена"
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Отмена"
                         Style="{StaticResource SecondaryButtonBased}"
                         Command="{Binding CloseChangePasswordCommand}"
                                     
                                     />
-                        <Button Content="Сохранить"
+                    <Button Content="Сохранить"
                             Style="{StaticResource buttonBased}"
                             Command="{Binding SavePasswordCommand}"
                             Padding="15 8"/>
-                    </StackPanel>
-
                 </StackPanel>
-            </Border>
-        </Grid>
+
+            </StackPanel>
+        </Border>
     </Grid>
 </Page>

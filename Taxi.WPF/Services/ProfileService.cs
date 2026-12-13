@@ -24,6 +24,12 @@ namespace Taxi.WPF.Services
             return response;
         }
 
+        public async Task<ClientStatsDto> GetClientStatsAsync()
+        {
+            var response = await _http.GetFromJsonAsync<ClientStatsDto>("api/profile/client/GetStats");
+            return response;
+        }
+
         public async Task ChangePaymentMethod(int idClientProfile, int idPaymentMethod)
         {
             var content = new { idClientProfile };

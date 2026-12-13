@@ -61,7 +61,7 @@ namespace Taxi.WPF.ViewModels.DialogsVM
             get => _fuelStartLiters;
             set
             {
-                _fuelStartLiters = value;
+                _fuelStartLiters = value == null ? 0 : value;
                 OnPropertyChanged(nameof(FuelStartLiters));
             }
         }

@@ -4,13 +4,16 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:Taxi.WPF.Views.ProfilePages"
+      xmlns:localVm="clr-namespace:Taxi.WPF.ViewModels.ProfileViewModels"
       xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
-
+      
       mc:Ignorable="d" 
+      d:DataContext="{d:DesignInstance {x:Type localVm:ProfileMainViewModel}}"
+      d:Background="{DynamicResource AppBackgroundBrush}"
       d:DesignHeight="450"
       MinWidth="400"
       Title="ProfileMainPage">
-
+    
     <Grid >
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"></RowDefinition>
@@ -21,13 +24,12 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"></RowDefinition>
                 <RowDefinition Height="Auto"></RowDefinition>
-                <RowDefinition Height="Auto"></RowDefinition>
             </Grid.RowDefinitions>
             <StackPanel Orientation="Horizontal">
                 <materialDesign:PackIcon Kind="AccountCircle" Foreground="{DynamicResource IconBrush}" Width="70" Height="70" VerticalAlignment="Center"></materialDesign:PackIcon >
                 <StackPanel VerticalAlignment="Top" Margin="10 10">
-                    <TextBlock Style="{DynamicResource AppTextBlockTitle}" FontSize="19" FontWeight="Bold">FIO</TextBlock>
-                    <TextBlock Style="{DynamicResource AppTextBlockCaption}" >num</TextBlock>
+                    <TextBlock Style="{DynamicResource AppTextBlockTitle}" FontSize="19" FontWeight="Bold" Text="{Binding Fio}"/>
+                    <TextBlock Style="{DynamicResource AppTextBlockCaption}" Text="{Binding Phone}"/>
                 </StackPanel>
 
             </StackPanel>
@@ -37,7 +39,7 @@
                     <StackPanel Orientation="Horizontal" >
                         <materialDesign:PackIcon Kind="Car" Foreground="{DynamicResource IconBrush}" Width="30" Height="30" VerticalAlignment="Center"></materialDesign:PackIcon >
                         <StackPanel Margin="10 0">
-                            <TextBlock Style="{DynamicResource AppTextBlockTitle}" Padding="0" FontWeight="Bold">24</TextBlock>
+                            <TextBlock Style="{DynamicResource AppTextBlockTitle}" Padding="0" FontWeight="Bold" Text="{Binding TripsCount}"/>
                             <TextBlock Style="{DynamicResource AppTextBlockCaption}" Padding="0">Совершено поездок</TextBlock>
 
                         </StackPanel>
@@ -48,7 +50,7 @@
                     <StackPanel Orientation="Horizontal" >
                         <materialDesign:PackIcon Kind="Star" Foreground="{DynamicResource IconBrush}" Width="30" Height="30" VerticalAlignment="Center"></materialDesign:PackIcon >
                         <StackPanel Margin="10 0">
-                            <TextBlock Style="{DynamicResource AppTextBlockTitle}" Padding="0" FontWeight="Bold">4,5</TextBlock>
+                            <TextBlock Style="{DynamicResource AppTextBlockTitle}" Padding="0" FontWeight="Bold" Text="{Binding Rating}"/>
                             <TextBlock Style="{DynamicResource AppTextBlockCaption}" Padding="0">Рейтинг</TextBlock>
 
                         </StackPanel>
@@ -59,7 +61,7 @@
                     <StackPanel Orientation="Horizontal" >
                         <materialDesign:PackIcon Kind="Calendar" Foreground="{DynamicResource IconBrush}" Width="30" Height="30" VerticalAlignment="Center"></materialDesign:PackIcon >
                         <StackPanel Margin="10 0">
-                            <TextBlock Style="{DynamicResource AppTextBlockTitle}" Padding="0" FontWeight="Bold">2025</TextBlock>
+                            <TextBlock Style="{DynamicResource AppTextBlockTitle}" Padding="0" FontWeight="Bold" Text="{Binding RegistrationYear}"/>
                             <TextBlock Style="{DynamicResource AppTextBlockCaption}" Padding="0">Год регистрации</TextBlock>
 
                         </StackPanel>
@@ -68,22 +70,6 @@
                 </Border>
 
             </StackPanel>
-            <Border Grid.Row="2" Style="{DynamicResource KpiCard}">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition></ColumnDefinition>
-                        <ColumnDefinition></ColumnDefinition>
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"></RowDefinition>
-                        <RowDefinition Height="Auto"></RowDefinition>
-                    </Grid.RowDefinitions>
-                    <TextBlock Style="{DynamicResource AppTextBlockTitle}">Работа в такси</TextBlock>
-                     <Button Grid.Row="1" Margin="0" Style="{DynamicResource DialogButtonStyle}" Height="30" Padding="0" Width="150" HorizontalAlignment="Left">Оставить заявку</Button>
-                    
-                    <Image Grid.RowSpan="2" Grid.Column="1" Source="../../Images/taxiCar.png" Width="200" HorizontalAlignment="Right" Stretch="Fill"/>
-                </Grid>
-            </Border>
         </Grid>
 
     </Grid>

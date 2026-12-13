@@ -33,5 +33,12 @@ namespace Taxi.API.Server.Controllers
             var (bal, count) = await profileService.GetBalanceAndOrderAsync(userId);
             return Ok(new DriverStatsDto(bal, count));
         }
+
+        [HttpGet("client/GetStats")]
+        public async Task<IActionResult> GetClientStatsAsync()
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)) return BadRequest();
+            return Ok(await profileService.GetClientStatsAsync(userId));
+        }
     }
 }

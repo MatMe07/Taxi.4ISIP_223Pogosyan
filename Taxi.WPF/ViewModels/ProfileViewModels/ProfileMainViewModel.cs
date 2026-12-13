@@ -1,12 +1,55 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Diagnostics;
+using Taxi.Core.Models.DB;
+using Taxi.WPF.Models;
+using Taxi.WPF.Services;
 
 namespace Taxi.WPF.ViewModels.ProfileViewModels
 {
-    class ProfileMainViewModel : ViewModelBase
+    public class ProfileMainViewModel : ViewModelBase
     {
+        private readonly ProfileService _profileService;
+
+        public ProfileMainViewModel(ProfileService profileService)
+        {
+            _profileService = profileService;
+        }
+
+        private UserDTO? User => AppSettings.Instance.userSession?.User;
+
+        public string Fio => User?.FIO ?? "—";
+        public string Phone => User?.Phone ?? "—";
+        public string Rating => (User?.DriverProfile?.Rating ?? User?.ClientProfile?.Rating ?? 0).ToString("0.0");
+        public int RegistrationYear => User?.CreatedAt.Year ?? 0;
+
+        private int _tripsCount;
+        public int TripsCount
+        {
+            get => _tripsCount;
+            private set
+            {
+                _tripsCount = value;
+                OnPropertyChanged(nameof(TripsCount));
+            }
+        }
+
+        public async void Load()
+        {
+            OnPropertyChanged(nameof(Fio));
+            OnPropertyChanged(nameof(Phone));
+            OnPropertyChanged(nameof(Rating));
+            OnPropertyChanged(nameof(RegistrationYear));
+
+            try
+            {
+                TripsCount = User?.RoleId == 2
+                    ? (await _profileService.GetBalanceAndOrderAsync()).OrderCount
+                    : (await _profileService.GetClientStatsAsync()).OrderCount;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Не удалось загрузить статистику профиля: {ex.Message}");
+            }
+        }
     }
 }
