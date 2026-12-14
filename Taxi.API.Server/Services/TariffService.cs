@@ -21,13 +21,13 @@ namespace Taxi.API.Server.Services
                 t =>
                     new TariffDTO
                     {
-                     TariffId= t.Id,   
+                        TariffId= t.Id,   
                         ClassId = t.ClassId,
                         ClassPathVehicle = t.Class.PathVehicleClass,
                         ClassName = t.Class.Name,
-                         BasePrice = t.BasePrice,
-                         TotalTime = routeInfo.DurationSeconds,
-                         IsActive = t.IsActive,
+                        BasePrice = t.BasePrice,
+                        TotalTime = routeInfo.DurationSeconds,
+                        IsActive = t.IsActive,
                          PricePerKm = t.PricePerKm,
                          PricePerMinute = t.PricePerMinute,
                          ValidFrom = t.ValidFrom,

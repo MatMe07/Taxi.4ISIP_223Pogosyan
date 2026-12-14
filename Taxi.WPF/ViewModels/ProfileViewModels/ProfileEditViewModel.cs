@@ -106,13 +106,23 @@ namespace Taxi.WPF.ViewModels.ProfileViewModels
         {
             get
             {
-                return _closeChangePasswordCommand ??
-                    (_closeChangePasswordCommand = new RelayCommand(obj =>
+                return _closeChangePasswordCommand ??= new RelayCommand(obj =>
                     {
                         var checkFiled= ClosePupon();
                         //if (!checkFiled) ClearPasswords();
                         IsChangePasswordOpen = checkFiled;
-                    }));
+                    });
+            }
+        }
+        private RelayCommand _saveUserCommand;
+        public RelayCommand SaveUserCommand
+        {
+            get
+            {
+                return _saveUserCommand ??= new RelayCommand(obj =>
+                    {
+                        
+                    });
             }
         }
 

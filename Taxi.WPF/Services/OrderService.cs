@@ -40,10 +40,10 @@ namespace Taxi.WPF.Services
         }
 
 
-        public async Task<IEnumerable<OrderDTO>> GetAllMyOrdersAsync()
+        public async Task<List<OrderDTO>> GetAllMyOrdersAsync()
         {
-            var response = await _http.GetFromJsonAsync<IEnumerable<OrderDTO>>("api/order/allMyOrders");
-            return response;
+            var response = await _http.GetFromJsonAsync<List<OrderDTO>>("api/order/allMyOrders");
+            return response ?? [];
         }
     }
 }

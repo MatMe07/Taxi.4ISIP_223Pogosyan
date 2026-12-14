@@ -63,7 +63,7 @@
 
                 <Button Content="Сохранить изменения"
                 Style="{StaticResource buttonBased}"
-                IsEnabled="{Binding IsEnabledButton}"
+                IsEnabled="{Binding IsEnabledButton}" Command="{Binding}"
                 HorizontalAlignment="Left"
                 Margin="0 15 0 0"/>
 

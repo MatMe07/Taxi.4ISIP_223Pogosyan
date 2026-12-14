@@ -1,10 +1,12 @@
 ﻿using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Web.WebView2.Core;
 using System.Diagnostics;
 using System.Threading.Channels;
 using Taxi.API.Server.Hubs;
 using Taxi.API.Server.Models;
+using Taxi.Core.Models.DB;
 using Taxi.Core.Models.Order;
 using Taxi.Core.SharedHub;
 
@@ -103,9 +105,34 @@ namespace Taxi.API.Server.Services
             //await _hubContext.Clients.Client
         }
 
-        public async Task GetAllMyOrdersAsync()
+        public async Task<List<OrderDTO>> GetAllMyOrdersAsync(int userID)
         {
-            
+            var allOrdersDTO = await _context.Orders.Include(c => c.Client).Include(t=>t.Tariff).ThenInclude(c=>c.Class)
+                .Include(s=>s.Status).Where(a => a.Client.UserId == userID).Select(
+                o => new OrderDTO
+                {
+                    Client = null,
+                    Status = o.Status.Name,
+                    Tariff = new TariffDTO
+                    {
+                        TariffId = o.Tariff.Id,
+                        ClassId = o.Tariff.ClassId,
+                        ClassName = o.Tariff.Class.Name,
+                        ClassPathVehicle = o.Tariff.Class.PathVehicleClass,
+                        BasePrice = o.Tariff.BasePrice,
+                        TotalPrice = 0,
+                        PricePerKm = o.Tariff.PricePerKm,
+                        PricePerMinute = o.Tariff.PricePerMinute,
+                        ValidFrom = o.Tariff.ValidFrom,
+                    },
+                    PaymentAmount = o.PaymentAmount,
+                    OtkudaAddress = o.OtkudaAddress,
+                    KudaAddress = o.KudaAddress,
+                    CreatedAt = o.CreatedAt,
+
+                }
+                ).ToListAsync();
+            return allOrdersDTO;
         }
     }
 }
