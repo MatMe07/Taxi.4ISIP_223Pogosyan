@@ -5,6 +5,7 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text;
 using System.Threading.Tasks;
+using Taxi.Core.Models.DB;
 using Taxi.Core.Models.Map;
 using Taxi.Core.Models.Order;
 using Taxi.WPF.Models;
@@ -38,5 +39,11 @@ namespace Taxi.WPF.Services
             return (result.isCreated, result.orderId);
         }
 
+
+        public async Task<IEnumerable<OrderDTO>> GetAllMyOrdersAsync()
+        {
+            var response = await _http.GetFromJsonAsync<IEnumerable<OrderDTO>>("api/order/allMyOrders");
+            return response;
+        }
     }
 }

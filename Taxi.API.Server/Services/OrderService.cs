@@ -102,5 +102,10 @@ namespace Taxi.API.Server.Services
             _cache.TryGetValue($"order:{order.Id}", out var orderRequest);
             //await _hubContext.Clients.Client
         }
+
+        public async Task GetAllMyOrdersAsync()
+        {
+            
+        }
     }
 }

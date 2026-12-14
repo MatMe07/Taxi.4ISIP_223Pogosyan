@@ -32,5 +32,7 @@ namespace Taxi.Core.Models.DB
 
         public string CancelReason { get; set; }
 
+        public string DisplayString => $"Такси {Tariff.ClassName}, {CreatedAt:d}";
+
     }
 }

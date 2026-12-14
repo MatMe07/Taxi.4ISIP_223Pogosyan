@@ -4,11 +4,12 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:Taxi.WPF.Views.ProfilePages"
+      xmlns:localVM="clr-namespace:Taxi.WPF.ViewModels.ProfileViewModels"
       mc:Ignorable="d" 
       d:DesignHeight="450" 
-      
-      d:DataContext="{d:DesignInstance {x:Type local:ProfileOrdersPage}}"
-      Title="ProfileOrdersPage">
+      d:Background="{DynamicResource AppBackgroundBrush}"
+      d:DataContext="{d:DesignInstance {x:Type localVM:ProfileOrdersViewModel}}"
+      Title="ProfileOrdersPage" d:Width="445">
 
     <Grid >
         <Grid.RowDefinitions>
@@ -17,10 +18,10 @@
         </Grid.RowDefinitions>
         <TextBlock Style="{DynamicResource AppTextBlockTitle}" >Мои заказы</TextBlock>
         <Grid Grid.Row="1">
-            <ListBox d:ItemsSource="{d:SampleData ItemCount=5}" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                <ListBox.ItemTemplate>
+            <ItemsControl d:ItemsSource="{d:SampleData ItemCount=5}" ItemsSource="{Binding OrderDTOs}" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Style="{DynamicResource borderCarts}">
+                        <Border Style="{DynamicResource borderCarts}" Margin="0 5">
                             <Grid Margin="10 5">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="auto"/>
@@ -28,11 +29,12 @@
                                     <ColumnDefinition Width="auto"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="1">
-                                    <TextBlock Text="Такси Эконом, 22:06" Style="{DynamicResource  AppTextBlockTitle}" FontSize="13" />
-                                    <TextBlock Text="Address" Style="{DynamicResource AppTextBlockCaption}" Padding="0" TextTrimming="CharacterEllipsis"/>
+                                    <!--Text="Такси Эконом, 22:06"-->
+                                    <TextBlock  Style="{DynamicResource  AppTextBlockTitle}" Text="{Binding DisplayString}" FontSize="13" />
+                                    <TextBlock Text="{Binding KudaAddress}" Style="{DynamicResource AppTextBlockCaption}" Padding="0" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
-                                <Image Width="40" Source="/Views/Map/imgs/classTariff/business.png"/>
-                                <TextBlock Grid.Column="2" Text="100₽" Style="{DynamicResource  AppTextBlockTitle}" VerticalAlignment="Center" FontSize="13" />
+                                <Image Width="40" Source="{Binding ClassPathVehicleFullPath}"/>
+                                <TextBlock Grid.Column="2" Text="{Binding PaymentAmount, StringFormat='\{0}₽'}" Style="{DynamicResource  AppTextBlockTitle}" VerticalAlignment="Center" FontSize="13" />
 
 
 
@@ -40,8 +42,8 @@
 
                         </Border>
                     </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
         </Grid>
     </Grid>
 

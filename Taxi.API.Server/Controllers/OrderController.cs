@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
+using System.Security.Claims;
 using Taxi.API.Server.Services;
 using Taxi.Core.Models.Order;
 
@@ -42,6 +43,15 @@ namespace Taxi.API.Server.Controllers
         public async Task<IActionResult> TakeOrderAsync([FromQuery] int orderId, [FromQuery] int driverId)
         {
             await _orderService.TakeOrderAsync(orderId, driverId);
+            return Ok();
+        }
+
+        [HttpGet("allMyOrders")]
+        public async Task<IActionResult> GetAllMyOrdersAsync()
+        {
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(userIdStr, out var userId)) return BadRequest();
             return Ok();
         }
     }
