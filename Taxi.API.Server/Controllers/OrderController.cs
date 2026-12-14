@@ -51,9 +51,9 @@ namespace Taxi.API.Server.Controllers
         {
             var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            if (!int.TryParse(userIdStr, out var userId)) return BadRequest();
-
-            return Ok(_orderService.GetAllMyOrdersAsync(userId));
+            if (!int.TryParse(userIdStr, out var userId) 
+                || !int.TryParse(User.FindFirstValue(ClaimTypes.Role), out var roleId)) return BadRequest();
+            return Ok(await _orderService.GetAllMyOrdersAsync(userId, roleId));
         }
     }
 }

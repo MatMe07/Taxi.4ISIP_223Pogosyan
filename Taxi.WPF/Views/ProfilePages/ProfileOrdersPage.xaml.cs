@@ -25,7 +25,7 @@ namespace Taxi.WPF.Views.ProfilePages
         {
             InitializeComponent();
             this.DataContext = viewModel;
-            Loaded += (_, _) => viewModel.Load();
+            Loaded += async (_, _) => await viewModel.Load();
         }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using Azure.Core;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -190,6 +191,27 @@ namespace Taxi.API.Server.Services
                 };
             }
             return userDto;
+        }
+
+        public async Task<UpdateUserSettResponse> UpdateUserFieldsAsync(int userId, string NewFio)
+        {
+            if (string.IsNullOrWhiteSpace(NewFio))
+                return new UpdateUserSettResponse { IsSuccess = false, message = "ФИО не заполнено" };
+
+            var fio = NewFio.Trim().Split(' ');
+            if (fio.Length != 3)
+                return new UpdateUserSettResponse { IsSuccess = false, message = "Введите ФИО из трёх слов" };
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId);
+            if (user == null)
+                return new UpdateUserSettResponse { IsSuccess = false, message = "Пользователь не найден" };
+
+            user.FirstName = fio[1];
+            user.LastName = fio[0];
+            user.MiddleName = fio[2];
+
+            await _context.SaveChangesAsync();
+
+            return new UpdateUserSettResponse { IsSuccess = true, message = "Данные профиля обновлены" };
         }
 
 

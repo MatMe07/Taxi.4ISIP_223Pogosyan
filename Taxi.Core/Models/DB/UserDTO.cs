@@ -26,6 +26,6 @@ namespace Taxi.Core.Models.DB
 
         public bool isActive { get; set; }
 
-        public string FIO => $"{FirstName} {LastName} {MiddleName}";
+        public string FIO => $"{LastName} {FirstName} {MiddleName}";
     }
 }

@@ -42,8 +42,9 @@ namespace Taxi.WPF.Services
 
         public async Task<List<OrderDTO>> GetAllMyOrdersAsync()
         {
-            var response = await _http.GetFromJsonAsync<List<OrderDTO>>("api/order/allMyOrders");
-            return response ?? [];
+            var response = await _http.GetAsync("api/order/allMyOrders");
+            var result = await response.Content.ReadFromJsonAsync<List<OrderDTO>>();
+            return result ?? [];
         }
     }
 }

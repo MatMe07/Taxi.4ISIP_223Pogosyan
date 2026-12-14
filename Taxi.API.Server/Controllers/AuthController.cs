@@ -32,6 +32,11 @@ namespace Taxi.API.Server.Controllers
             this._cache = cache;
             this.captchaService = captcha;
         }
+        public int GetUserID()
+        {
+            if (int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)) return userId;
+            return -1;
+        }
 
         [HttpGet("me")]
         public async Task<IActionResult> GetUserAccAsync()
@@ -219,7 +224,16 @@ namespace Taxi.API.Server.Controllers
         }
 
 
-            
+        [HttpPost("updateUserFields")]
+        public async Task<IActionResult> UpdateUserFieldsAsync([FromQuery] string NewFio)
+        {
+            var userId = GetUserID();
+            if (userId == -1) return Unauthorized();
+            var result = await authorization.UpdateUserFieldsAsync(userId, NewFio);
+            return result.IsSuccess ? Ok(result) : BadRequest(result);
+        }
+
+
         private void PLUSFailed(string key, ref int current)
         {
             current++;

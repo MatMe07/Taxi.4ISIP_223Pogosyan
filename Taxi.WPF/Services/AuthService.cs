@@ -65,6 +65,12 @@ namespace Taxi.WPF.Services
             var result = await response.Content.ReadFromJsonAsync<ChangePasswordResponse>();
             return result;
         }
+        public async Task<UpdateUserSettResponse> UpdateUserFieldsAsync(string NewFio)
+        {
+            var response = await _http.PostAsJsonAsync<UpdateUserSettResponse>($"api/auth/updateUserFields?NewFio={NewFio}", null);
+            var result = await response.Content.ReadFromJsonAsync<UpdateUserSettResponse>();
+            return result;
+        }
 
         public async Task<RegisterResponse> RegisterNewUserAsync(RegisterRequest registerRequest)
         {

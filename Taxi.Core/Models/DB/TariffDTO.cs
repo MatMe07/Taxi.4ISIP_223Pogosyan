@@ -14,7 +14,7 @@ namespace Taxi.Core.Models.DB
         public string ClassName { get; set; }
 
         public string ClassPathVehicle { get; set; }
-        public string ClassPathVehicleFullPath => $"..\\Views\\Map\\imgs\\classTariff\\{ClassPathVehicle}";
+        public string ClassPathVehicleFullPath => $@"..\Map\classTariff\{ClassPathVehicle}";
 
         public decimal BasePrice { get; set; }
 

@@ -61,10 +61,8 @@
 
                 </Grid>
 
-                <Button Content="Сохранить изменения"
-                Style="{StaticResource buttonBased}"
-                IsEnabled="{Binding IsEnabledButton}" Command="{Binding}"
-                HorizontalAlignment="Left"
+                <Button Content="Сохранить изменения" Style="{StaticResource buttonBased}"
+                IsEnabled="{Binding IsEnabledButton}" Command="{Binding SaveUserFieldsCommand}" HorizontalAlignment="Left"
                 Margin="0 15 0 0"/>
 
                 <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0 25" />

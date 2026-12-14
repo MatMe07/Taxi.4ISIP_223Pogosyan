@@ -5,29 +5,43 @@
 
     <Style x:Key="TabControlStyle" TargetType="TabControl" BasedOn="{StaticResource MaterialDesignNavigationRailTabControl}">
         <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}"/>
-        
+
         <Setter Property="materialDesign:NavigationRailAssist.SelectionCornerRadius" Value="10"/>
         <Setter Property="materialDesign:NavigationRailAssist.ShowSelectionBackground" Value="True"/>
 
-        <Style.Resources>
-            <Style TargetType="TabItem" BasedOn="{StaticResource MaterialDesignTabItem}">
-                <Setter Property="HeaderTemplate">
-                    <Setter.Value>
-                        <DataTemplate>  
-                            <TextBlock x:Name="HeaderTextBlock" 
-                               Text="{Binding}"/>
-                            <DataTemplate.Triggers>
-                                <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=TabItem}, Path=IsSelected}" Value="False">
-                                    <Setter TargetName="HeaderTextBlock" Property="Foreground" Value="{DynamicResource TextBlockOnDarkBrush}"/>
-                                </DataTrigger>
-                            </DataTemplate.Triggers>
-                        </DataTemplate>
+        <Setter Property="ItemContainerStyle">
+            <Setter.Value>
 
-                    </Setter.Value>
-                </Setter>
+                <Style TargetType="TabItem" BasedOn="{StaticResource MaterialDesignNavigationRailTabItem}">
+                    <Setter Property="HeaderTemplate">
+                        <Setter.Value>
+                            <DataTemplate>
+                                <TextBlock x:Name="HeaderTextBlock"  FontSize="16" HorizontalAlignment="Left"  Width="130"
+                               Text="{Binding}">
 
-            </Style>
-        </Style.Resources>
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground"
+                                                    Value="{DynamicResource TabHeaderForegroundBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=TabItem}, Path=IsSelected}"
+                                                             Value="False">
+                                                    <Setter Property="Foreground"
+                                                            Value="{DynamicResource TextBlockSecondaryBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </DataTemplate>
+
+                        </Setter.Value>
+                    </Setter>
+
+                </Style>
+            </Setter.Value>
+
+        </Setter>
     </Style>
     <Style x:Key="TabControlAuthStyle" TargetType="TabControl" BasedOn="{StaticResource MaterialDesignTabControl}">
         <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}"/>

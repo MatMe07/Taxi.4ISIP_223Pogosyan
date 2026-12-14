@@ -11,9 +11,14 @@ namespace Taxi.WPF.Converters
 {
     public class BoolToVisibilityConverter : IValueConverter
     {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        public object Convert(object value, Type targetType, object? parameter, CultureInfo culture)
         {
-            return (bool)value ? Visibility.Visible : Visibility.Collapsed;
+            var boolValue = (bool)value;
+            if (parameter != null && parameter.ToString().Equals("Invert"))
+            {
+                boolValue = !boolValue;
+            }
+            return boolValue ? Visibility.Visible : Visibility.Collapsed;
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)

@@ -30,9 +30,11 @@ namespace Taxi.Core.Models.DB
 
         public DateTime? CancelledAt { get; set; }
 
+
         public string CancelReason { get; set; }
 
-        public string DisplayString => $"Такси {Tariff.ClassName}, {CreatedAt:d}";
+        public bool IsNotCancelled => CancelledAt is null;
+        public bool IsCancelled => CancelledAt is null;
 
     }
 }

@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using Taxi.Core.Models.DB;
 using Taxi.WPF.Commands;
 using Taxi.WPF.Models;
 using Taxi.WPF.Services;
@@ -35,7 +36,7 @@ namespace Taxi.WPF.ViewModels.ProfileViewModels
         public string PasswordCurrent { get; set; }
         public string PasswordNew { get; set; }
         public string PasswordNewConfirm { get; set; }
-
+        private UserDTO User;
 
         private string? _displayName;
         public string DisplayName
@@ -114,26 +115,63 @@ namespace Taxi.WPF.ViewModels.ProfileViewModels
                     });
             }
         }
-        private RelayCommand _saveUserCommand;
-        public RelayCommand SaveUserCommand
+        private AsyncRelayCommand _saveUserFieldsCommand;
+        public AsyncRelayCommand SaveUserFieldsCommand
         {
             get
             {
-                return _saveUserCommand ??= new RelayCommand(obj =>
+                return _saveUserFieldsCommand ??= new AsyncRelayCommand(async obj =>
                     {
-                        
+                        var fioText = DisplayName?.Trim();
+
+                        if (string.IsNullOrWhiteSpace(fioText))
+                        {
+                            MessageBox.Show("Заполните поле ФИО.", "Предупреждение", MessageBoxButton.OK, MessageBoxImage.Warning);
+                            return;
+                        }
+
+                        var fio = fioText.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                        if (fio.Length != 3)
+                        {
+                            MessageBox.Show("Введите ФИО из трёх слов: фамилия, имя и отчество.", "Предупреждение", MessageBoxButton.OK, MessageBoxImage.Warning);
+                            return;
+                        }
+
+                        if (fio.Any(part => part.Length < 2 || !part.All(ch => char.IsLetter(ch))))
+                        {
+                            MessageBox.Show("Каждая часть ФИО должна содержать только буквы и быть не короче 2 символов.", "Предупреждение", MessageBoxButton.OK, MessageBoxImage.Warning);
+                            return;
+                        }
+
+                        if (string.Equals(fioText, _baseDisplayName, StringComparison.Ordinal))
+                            return;
+
+                        var result = await _auth.UpdateUserFieldsAsync(fioText);
+                        if (result.IsSuccess)
+                        {
+                            User.FirstName = fio[1];
+                            User.LastName = fio[0];
+                            User.MiddleName = fio[2];
+                            DisplayName = fioText;
+                            CheckFieldsUser();
+                            MessageBox.Show(result.message, "Успешно", MessageBoxButton.OK, MessageBoxImage.Information);
+                        }
+                        else
+                        {
+                            MessageBox.Show(result.message, "Неудача", MessageBoxButton.OK, MessageBoxImage.Error);
+                        }
                     });
             }
         }
 
 
-        private RelayCommand _savePasswordCommand;
-        public RelayCommand SavePasswordCommand
+        private AsyncRelayCommand _savePasswordCommand;
+        public AsyncRelayCommand SavePasswordCommand
         {
             get
             {
-                return _savePasswordCommand ??
-                    (new RelayCommand(async obj =>
+                return _savePasswordCommand ??=
+                    (new AsyncRelayCommand(async obj =>
                     {
                         if (
                         !string.IsNullOrWhiteSpace(PasswordCurrent) &&
@@ -182,7 +220,7 @@ namespace Taxi.WPF.ViewModels.ProfileViewModels
 
         //private MainViewModel MainViewModel;
         private readonly AuthService _auth;
-        private IUserSessionService UserSessionService;
+        //private IUserSessionService UserSessionService;
         public ProfileEditViewModel(IAuthService authService)
         {
             _auth = authService as AuthService;
@@ -192,11 +230,10 @@ namespace Taxi.WPF.ViewModels.ProfileViewModels
 
         public void Load()
         {
-            var us = AppSettings.Instance.userSession ?? throw new InvalidOperationException("Not authenticated");
-            _baseDisplayName = $"{us.User.FirstName} {us.User.LastName} {us.User.MiddleName}";
-            DisplayName = $"{us.User.FirstName} {us.User.LastName} {us.User.MiddleName}";
-            Phone = us.User.Phone;
-            Login = us.User.Login;
+            User = AppSettings.Instance.userSession.User ?? throw new InvalidOperationException("Not authenticated");
+            DisplayName = User.FIO;
+            Phone = User.Phone;
+            Login = User.Login;
         }
 
 

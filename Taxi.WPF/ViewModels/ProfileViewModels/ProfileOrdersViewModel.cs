@@ -17,6 +17,8 @@ namespace Taxi.WPF.ViewModels.ProfileViewModels
         {
             _ordersService = orderService;
         }
+
+
         public async Task  Load ()
         {
             var orders = await _ordersService.GetAllMyOrdersAsync();

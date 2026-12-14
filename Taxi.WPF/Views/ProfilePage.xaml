@@ -7,7 +7,6 @@
        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
       
       d:DataContext="{d:DesignInstance {x:Type local:ProfileViewModel}}"
-      
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
       Title="ProfilePage">
@@ -21,7 +20,6 @@
             <ColumnDefinition Width="auto"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
-        
         <Grid Grid.Column="0" >
             <Grid.RowDefinitions>
                 <RowDefinition Height="auto"/>
@@ -48,34 +46,34 @@
                     </Button.Content>
                 </Button>
             </StackPanel>
-            <TabControl  Grid.Row="1"
-                          Style="{StaticResource MaterialDesignNavigationRailTabControl}"
+            <TabControl  Grid.Row="1" 
+                          Style="{DynamicResource TabControlStyle}"
                          SelectedIndex="{Binding SelectedItemIndex, Mode=TwoWay}"
-                         
-                    materialDesign:NavigationRailAssist.SelectionCornerRadius="10"
-
-                    materialDesign:NavigationRailAssist.ShowSelectionBackground="True"
+                           
                      materialDesign:ElevationAssist.Elevation="Dp0" 
-                          TabStripPlacement="Left" Background="{DynamicResource AppBackgroundBrush}" SelectionChanged="TabControl_SelectionChanged" >
-                <TabItem  MinWidth="150" Height="40" Margin="0 5" Tag="Главная">
-                    <TabItem.Header >
+                          TabStripPlacement="Left" SelectionChanged="TabControl_SelectionChanged" >
+                <TabItem  MinWidth="150" Height="40" Margin="0 5" Tag="Главная" Header="Главная">
+                    <!--<TabItem.Header >
                         <TextBlock FontSize="16" HorizontalAlignment="Left" Text="Главная" Width="130"/>
-                    </TabItem.Header>
+                    </TabItem.Header>-->
                 </TabItem>
 
-                <TabItem MinWidth="150" Height="40" Margin="0 5" Tag="Мои заказы" Padding="0"  HorizontalContentAlignment="Stretch">
-                    <TabItem.Header >
-                        <TextBlock FontSize="16" HorizontalAlignment="Left" Text="Мои заказы"   Width="130"/>
+                <TabItem MinWidth="150" Height="40" Margin="0 5" Tag="Мои заказы" Padding="0" 
+                         Visibility="{Binding IsClientOrDriver, Converter={StaticResource boolToVisibility}}"
+                         HorizontalContentAlignment="Stretch" Header="Мои заказы">
+                    <!--<TabItem.Header >
+                        <TextBlock FontSize="16" HorizontalAlignment="Left" Text=""   Width="130"/>
 
-                    </TabItem.Header>
+                    </TabItem.Header>-->
                 </TabItem>
 
                 <TabItem MinWidth="150" Height="40" Margin="0 5" Tag="Путевые листы" Padding="0"
                          HorizontalContentAlignment="Stretch"
+                         Header="Путевые листы"
                          Visibility="{Binding IsDriver, Converter={StaticResource boolToVisibility}}">
-                    <TabItem.Header>
+                    <!--<TabItem.Header>
                         <TextBlock FontSize="16" HorizontalAlignment="Left" Text="Путевые листы" Width="130"/>
-                    </TabItem.Header>
+                    </TabItem.Header>-->
                 </TabItem>
 
             </TabControl>

@@ -58,10 +58,38 @@
 
 	<ItemGroup>
 	  <None Remove="Images\taxiCar.png" />
+	  <None Remove="Views\Map\imgs\classTariff\business.png" />
+	  <None Remove="Views\Map\imgs\classTariff\ekonomClass-color2.png" />
+	  <None Remove="Views\Map\imgs\classTariff\ekonomClass.png" />
+	  <None Remove="Views\Map\imgs\classTariff\komfort-color2.png" />
+	  <None Remove="Views\Map\imgs\classTariff\komfort.png" />
+	  <None Remove="Views\Map\imgs\classTariff\miniven-color2.png" />
+	  <None Remove="Views\Map\imgs\classTariff\miniven.png" />
 	</ItemGroup>
 
 	<ItemGroup>
 	  <Content Include="Images\taxiCar.png">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="Views\Map\imgs\classTariff\business.png">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="Views\Map\imgs\classTariff\ekonomClass-color2.png">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="Views\Map\imgs\classTariff\ekonomClass.png">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="Views\Map\imgs\classTariff\komfort-color2.png">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="Views\Map\imgs\classTariff\komfort.png">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="Views\Map\imgs\classTariff\miniven-color2.png">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="Views\Map\imgs\classTariff\miniven.png">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </Content>
 	</ItemGroup>

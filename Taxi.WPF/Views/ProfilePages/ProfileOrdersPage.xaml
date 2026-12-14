@@ -4,13 +4,16 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:Taxi.WPF.Views.ProfilePages"
-      xmlns:localVM="clr-namespace:Taxi.WPF.ViewModels.ProfileViewModels"
+      xmlns:converters="clr-namespace:Taxi.WPF.Converters"
+      xmlns:localVm="clr-namespace:Taxi.WPF.ViewModels.ProfileViewModels"
       mc:Ignorable="d" 
       d:DesignHeight="450" 
       d:Background="{DynamicResource AppBackgroundBrush}"
-      d:DataContext="{d:DesignInstance {x:Type localVM:ProfileOrdersViewModel}}"
+      d:DataContext="{d:DesignInstance {x:Type localVm:ProfileOrdersViewModel}}"
       Title="ProfileOrdersPage" d:Width="445">
-
+    <Page.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+    </Page.Resources>
     <Grid >
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"></RowDefinition>
@@ -18,32 +21,54 @@
         </Grid.RowDefinitions>
         <TextBlock Style="{DynamicResource AppTextBlockTitle}" >Мои заказы</TextBlock>
         <Grid Grid.Row="1">
-            <ItemsControl d:ItemsSource="{d:SampleData ItemCount=5}" ItemsSource="{Binding OrderDTOs}" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Border Style="{DynamicResource borderCarts}" Margin="0 5">
-                            <Grid Margin="10 5">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="auto"/>
-                                    <ColumnDefinition />
-                                    <ColumnDefinition Width="auto"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="1">
-                                    <!--Text="Такси Эконом, 22:06"-->
-                                    <TextBlock  Style="{DynamicResource  AppTextBlockTitle}" Text="{Binding DisplayString}" FontSize="13" />
-                                    <TextBlock Text="{Binding KudaAddress}" Style="{DynamicResource AppTextBlockCaption}" Padding="0" TextTrimming="CharacterEllipsis"/>
-                                </StackPanel>
-                                <Image Width="40" Source="{Binding ClassPathVehicleFullPath}"/>
-                                <TextBlock Grid.Column="2" Text="{Binding PaymentAmount, StringFormat='\{0}₽'}" Style="{DynamicResource  AppTextBlockTitle}" VerticalAlignment="Center" FontSize="13" />
+            <ScrollViewer Style="{DynamicResource MaterialDesignScrollViewer}">
+                <ItemsControl Margin="10" d:ItemsSource="{d:SampleData ItemCount=5}"
+                              ItemsSource="{Binding OrderDTOs}" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{DynamicResource borderCarts}" Margin="0 5">
+                                <Grid Margin="10 5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="auto"/>
+                                        <ColumnDefinition />
+                                        <ColumnDefinition Width="auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="1">
+                                        <!--Text="Такси Эконом, 22:06"-->
+                                        <!--Text="{Binding DisplayString}"-->
+                                        <TextBlock  Style="{DynamicResource  AppTextBlockTitle}"  FontSize="16" >
+                                            <Run Text="{Binding Tariff.ClassName, StringFormat='Такси {0},'}"/>
+                                            <Run Text="{Binding CreatedAt, StringFormat='{}{0:dd.MM.yy HH:mm}'}"/>
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding KudaAddress}" Style="{DynamicResource AppTextBlockCaption}"
+                                                   Padding="0" TextTrimming="CharacterEllipsis"
+                                                   Visibility="{Binding IsNotCancelled, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                        <TextBlock Text="Отменено" Foreground="#e23c2c" Visibility="{Binding IsNotCancelled, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}"/>
+                                    </StackPanel>
+                                    <Image Grid.Column="0" Width="60" Source="{Binding Tariff.ClassPathVehicleFullPath}"/>
+                                    <TextBlock Grid.Column="2" 
+                                                VerticalAlignment="Center" FontSize="16" >
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource AppTextBlockTitle}">
+                                                <Setter Property="Text" Value="{Binding PaymentAmount, StringFormat='\{0:0}₽'}"/>
+                                                <Style.Triggers>
 
+                                                    <DataTrigger Binding="{Binding IsNotCancelled}" Value="false">
+                                                        <Setter Property="Text" Value="0₽"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
 
+                                </Grid>
 
-                            </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
 
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            </ScrollViewer>
         </Grid>
     </Grid>
 

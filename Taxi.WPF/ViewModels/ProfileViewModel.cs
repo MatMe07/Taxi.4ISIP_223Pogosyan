@@ -32,9 +32,11 @@ namespace Taxi.WPF.ViewModels
         public void LoadedData()
         {
             OnPropertyChanged(nameof(IsDriver));
+            OnPropertyChanged(nameof(IsClientOrDriver));
 
         }
         public bool IsDriver => AppSettings.Instance.userSession?.User?.RoleId == 2;
+        public bool IsClientOrDriver => AppSettings.Instance.userSession?.User?.RoleId is 1 or 2;
 
         private RelayCommand _btnGoToProfile;
 

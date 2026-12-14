@@ -105,10 +105,10 @@ namespace Taxi.API.Server.Services
             //await _hubContext.Clients.Client
         }
 
-        public async Task<List<OrderDTO>> GetAllMyOrdersAsync(int userID)
+        public async Task<List<OrderDTO>> GetAllMyOrdersAsync(int userId, int roleId)
         {
             var allOrdersDTO = await _context.Orders.Include(c => c.Client).Include(t=>t.Tariff).ThenInclude(c=>c.Class)
-                .Include(s=>s.Status).Where(a => a.Client.UserId == userID).Select(
+                .Include(s=>s.Status).Where(a =>  userId == a.Client.UserId ||( a.Driver != null && userId == a.Driver.UserId)   ).Select(
                 o => new OrderDTO
                 {
                     Client = null,
@@ -129,9 +129,9 @@ namespace Taxi.API.Server.Services
                     OtkudaAddress = o.OtkudaAddress,
                     KudaAddress = o.KudaAddress,
                     CreatedAt = o.CreatedAt,
-
+                    CancelledAt = o.CancelledAt,
                 }
-                ).ToListAsync();
+                ).OrderByDescending(o=>o.CreatedAt).ToListAsync();
             return allOrdersDTO;
         }
     }
