@@ -75,6 +75,7 @@ namespace Taxi.WPF.ViewModels
 
         private async Task<bool> CheckUserAuth()
         {
+            //return false;
             if (!AppSettings.Instance.IsAuth)
             {
                 MessageBox.Show("Сначала войдите в систему!!", "Предупреждение", MessageBoxButton.OK, MessageBoxImage.Warning);

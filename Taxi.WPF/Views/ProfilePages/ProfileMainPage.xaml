@@ -5,6 +5,7 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:Taxi.WPF.Views.ProfilePages"
       xmlns:localVm="clr-namespace:Taxi.WPF.ViewModels.ProfileViewModels"
+      xmlns:converters="clr-namespace:Taxi.WPF.Converters"
       xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
       
       mc:Ignorable="d" 
@@ -13,7 +14,9 @@
       d:DesignHeight="450"
       MinWidth="400"
       Title="ProfileMainPage">
-    
+    <Page.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+    </Page.Resources>
     <Grid >
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"></RowDefinition>
@@ -35,7 +38,9 @@
             </StackPanel>
             <StackPanel Grid.Row="1" Orientation="Horizontal" >
 
-                <Border Style="{DynamicResource KpiCard}" Width="200" Padding="10" >
+                <Border  Width="200" Padding="10"
+                         Visibility="{Binding IsDefaultUser, Converter={StaticResource BoolToVisibilityConverter}}"
+                         BorderThickness="0" Style="{DynamicResource KpiCard}">
                     <StackPanel Orientation="Horizontal" >
                         <materialDesign:PackIcon Kind="Car" Foreground="{DynamicResource IconBrush}" Width="30" Height="30" VerticalAlignment="Center"></materialDesign:PackIcon >
                         <StackPanel Margin="10 0">
@@ -45,8 +50,19 @@
                         </StackPanel>
 
                     </StackPanel>
+                    <!--<Border.Style>
+                        <Style TargetType="Border" BasedOn="{StaticResource KpiCard}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding }">
+                                    
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>-->
                 </Border>
-                <Border Style="{DynamicResource KpiCard}" Width="200" Padding="10" HorizontalAlignment="Left">
+                <Border Style="{DynamicResource KpiCard}" Width="200" Padding="10" HorizontalAlignment="Left"
+                         Visibility="{Binding IsDefaultUser, Converter={StaticResource BoolToVisibilityConverter}}"
+                        >
                     <StackPanel Orientation="Horizontal" >
                         <materialDesign:PackIcon Kind="Star" Foreground="{DynamicResource IconBrush}" Width="30" Height="30" VerticalAlignment="Center"></materialDesign:PackIcon >
                         <StackPanel Margin="10 0">

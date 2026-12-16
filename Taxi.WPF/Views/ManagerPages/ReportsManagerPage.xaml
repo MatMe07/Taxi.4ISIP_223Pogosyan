@@ -73,7 +73,7 @@
 
             <StackPanel Grid.Column="1" Orientation="Horizontal" Grid.Row="1" Margin="10 0 0 0" HorizontalAlignment="Right">
                 <Button Content="Сформировать" Height="35"
-                        Command="{Binding MakeDiagrammsCommand}"
+                        Command="{Binding MakeDiagramsCommand}"
                         Padding="20 0" Style="{DynamicResource buttonBased}"/>
                 <Menu Style="{DynamicResource MenuExport}"
                       Margin="15 0 0 0" 
@@ -94,7 +94,7 @@
                 <RowDefinition />
                 <RowDefinition Height="auto"/>
             </Grid.RowDefinitions>
-            <UniformGrid Columns="3" HorizontalAlignment="Left">
+            <UniformGrid Columns="3"  HorizontalAlignment="Left">
 
                 <Border Style="{DynamicResource KpiCard}">
                     <StackPanel>
@@ -103,10 +103,10 @@
                     </StackPanel>
                 </Border>
 
-                <Border Style="{DynamicResource KpiCard}">
+                <Border Style="{DynamicResource KpiCard}" >
                     <StackPanel>
-                        <TextBlock Text="Выручка" Style="{DynamicResource KpiTitle}"/>
-                        <TextBlock Text="{Binding TotalEarning, StringFormat='\{0:F2} ₽'}" Style="{StaticResource KpiValue}"/>
+                        <TextBlock Text="Общая выручка" Style="{DynamicResource KpiTitle}"/>
+                        <TextBlock Text="{Binding TotalEarning, StringFormat='\{0:F2} ₽'}" Style="{DynamicResource KpiValue}"/>
                     </StackPanel>
                 </Border>
 
@@ -136,6 +136,7 @@
                     <lvc:AxesCollection>
                         <lvc:XamlAxis
                     AxisName="Выручка"
+                    MinLimit="0"
                     Labeler="{Binding Labeler}"
                     LabelsPaint="{lvc:SolidColorPaint
                         Color='#00f',

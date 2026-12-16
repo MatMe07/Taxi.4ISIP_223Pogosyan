@@ -19,12 +19,6 @@ public partial class TaxiBaseContext : DbContext
 
     public virtual DbSet<ClientProfile> ClientProfiles { get; set; }
 
-    public virtual DbSet<Complaint> Complaints { get; set; }
-
-    public virtual DbSet<ComplaintStatus> ComplaintStatuses { get; set; }
-
-    public virtual DbSet<ComplaintType> ComplaintTypes { get; set; }
-
     public virtual DbSet<DriverDocument> DriverDocuments { get; set; }
 
     public virtual DbSet<DriverDocumentType> DriverDocumentTypes { get; set; }
@@ -97,89 +91,6 @@ public partial class TaxiBaseContext : DbContext
                 .HasForeignKey<ClientProfile>(d => d.UserId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK__client_pr__user___6383C8BA");
-        });
-
-        modelBuilder.Entity<Complaint>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PK__complain__3213E83FCCFDBF69");
-
-            entity.ToTable("complaint");
-
-            entity.Property(e => e.Id).HasColumnName("id");
-            entity.Property(e => e.AuthorUserId).HasColumnName("author_user_id");
-            entity.Property(e => e.ComplaintTypeId).HasColumnName("complaint_type_id");
-            entity.Property(e => e.CreatedAt)
-                .HasColumnType("datetime")
-                .HasColumnName("created_at");
-            entity.Property(e => e.Description)
-                .IsRequired()
-                .HasColumnName("description");
-            entity.Property(e => e.OrderId).HasColumnName("order_id");
-            entity.Property(e => e.Resolution)
-                .IsRequired()
-                .HasColumnName("resolution");
-            entity.Property(e => e.ResolvedAt)
-                .HasColumnType("datetime")
-                .HasColumnName("resolved_at");
-            entity.Property(e => e.ResolvedBy).HasColumnName("resolved_by");
-            entity.Property(e => e.StatusId).HasColumnName("status_id");
-            entity.Property(e => e.TargetUserId).HasColumnName("target_user_id");
-
-            entity.HasOne(d => d.AuthorUser).WithMany(p => p.ComplaintAuthorUsers)
-                .HasForeignKey(d => d.AuthorUserId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__complaint__autho__00200768");
-
-            entity.HasOne(d => d.ComplaintType).WithMany(p => p.Complaints)
-                .HasForeignKey(d => d.ComplaintTypeId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__complaint__compl__02FC7413");
-
-            entity.HasOne(d => d.Order).WithMany(p => p.Complaints)
-                .HasForeignKey(d => d.OrderId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__complaint__order__02084FDA");
-
-            entity.HasOne(d => d.ResolvedByNavigation).WithMany(p => p.ComplaintResolvedByNavigations)
-                .HasForeignKey(d => d.ResolvedBy)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__complaint__resol__04E4BC85");
-
-            entity.HasOne(d => d.Status).WithMany(p => p.Complaints)
-                .HasForeignKey(d => d.StatusId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__complaint__statu__03F0984C");
-
-            entity.HasOne(d => d.TargetUser).WithMany(p => p.ComplaintTargetUsers)
-                .HasForeignKey(d => d.TargetUserId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__complaint__targe__01142BA1");
-        });
-
-        modelBuilder.Entity<ComplaintStatus>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PK__complain__3213E83F2AA2FACD");
-
-            entity.ToTable("complaint_status");
-
-            entity.Property(e => e.Id).HasColumnName("id");
-            entity.Property(e => e.Name)
-                .IsRequired()
-                .HasMaxLength(255)
-                .HasColumnName("name");
-        });
-
-        modelBuilder.Entity<ComplaintType>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PK__complain__3213E83F15FC820E");
-
-            entity.ToTable("complaint_type");
-
-            entity.Property(e => e.Id).HasColumnName("id");
-            entity.Property(e => e.Name)
-                .IsRequired()
-                .HasMaxLength(255)
-                .HasColumnName("name");
         });
 
         modelBuilder.Entity<DriverDocument>(entity =>
@@ -310,6 +221,7 @@ public partial class TaxiBaseContext : DbContext
 
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Name)
+                .IsRequired()
                 .HasMaxLength(50)
                 .HasColumnName("name");
         });

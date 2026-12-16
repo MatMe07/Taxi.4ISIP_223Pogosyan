@@ -35,8 +35,6 @@ public partial class Order
 
     public virtual ClientProfile Client { get; set; }
 
-    public virtual ICollection<Complaint> Complaints { get; set; } = new List<Complaint>();
-
     public virtual DriverProfile Driver { get; set; }
 
     public virtual PaymentMethod PaymentMethod { get; set; }

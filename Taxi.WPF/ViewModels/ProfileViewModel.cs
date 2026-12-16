@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Navigation;
 using Taxi.WPF.Commands;
@@ -48,6 +49,27 @@ namespace Taxi.WPF.ViewModels
                 {
                     FrameMain.Navigate(_profileEditPage);
                     SelectedItemIndex = -1;
+                });
+            }
+        }
+        private RelayCommand _btnGoExitProfile;
+
+        public RelayCommand BtnGoExitProfile
+        {
+            get
+            {
+                return _btnGoExitProfile ??= new RelayCommand(obj =>
+                {
+                    var result = MessageBox.Show("Вы уверены, что хотите выйти из аккаунта?",
+                        "Подтверждение выхода",
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Question);
+                    if (result == MessageBoxResult.Yes)
+                    {
+                        var mainWindow = Application.Current.MainWindow;
+                        if (mainWindow is MainWindow mw)
+                            mw.ExitAccount();
+                    }
                 });
             }
         }

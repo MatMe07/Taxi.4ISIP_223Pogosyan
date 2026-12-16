@@ -79,7 +79,8 @@
             </TabControl>
             <Button Content="Выход" Grid.Row="2" Margin="5 15" 
                     materialDesign:RippleAssist.RippleSizeMultiplier="0" 
-                    HorizontalAlignment="Left" Click="btnExitAcc_Click">
+                    HorizontalAlignment="Left" 
+                    Command="{Binding BtnGoExitProfile}">
                 <Button.Style>
                     <Style  BasedOn="{StaticResource MaterialDesignToolButton}" TargetType="Button">
                         <Setter Property="Foreground" Value="#868ca2"/>

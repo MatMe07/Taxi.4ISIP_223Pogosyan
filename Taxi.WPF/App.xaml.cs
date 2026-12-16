@@ -128,6 +128,8 @@ namespace Taxi.WPF
             services.AddTransient<MaintenanceRepairPage>();
             services.AddTransient<VehicleInsuranceViewModel>();
             services.AddTransient<VehicleInsurancePage>();
+            services.AddTransient<VehicleAdmissionViewModel>();
+            services.AddTransient<VehicleAdmissionPage>();
 
             services.AddTransient<AddEditMaintenanceUC>();
             services.AddTransient<AddEditMaintenanceViewModel>();

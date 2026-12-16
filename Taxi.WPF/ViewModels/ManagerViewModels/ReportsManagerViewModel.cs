@@ -26,14 +26,13 @@ namespace Taxi.WPF.ViewModels.ManagerViewModels
             _vehiclesServices = vehiclesServices;
             _poezdkaService = poezdkaService;
             _generationFilesService = generationFilesService;
-
         }
-        public ObservableCollection<string> SortClasses { get; } = new ObservableCollection<string>();
+        public ObservableCollection<string> SortClasses { get; } = [];
 
         private DateTime _selectStartDate = DateTime.Now;
         public DateTime SelectStartDate
         {
-            get { return _selectStartDate; } 
+            get => _selectStartDate;
             set { 
                 _selectStartDate = value;
                 OnPropertyChanged(nameof(SelectStartDate));
@@ -42,7 +41,7 @@ namespace Taxi.WPF.ViewModels.ManagerViewModels
         private DateTime _selectEndDate = DateTime.Now.AddDays(5) ;
         public DateTime SelectEndDate
         {
-            get { return _selectEndDate; } 
+            get => _selectEndDate;
             set { 
                 _selectEndDate = value;
                 OnPropertyChanged(nameof(SelectEndDate));
@@ -63,10 +62,7 @@ namespace Taxi.WPF.ViewModels.ManagerViewModels
         private bool _clikedBtn = true;
         public bool ClikedBtn
         {
-            get
-            {
-                return _clikedBtn;
-            }
+            get => _clikedBtn;
             set
             {
                 _clikedBtn = value;
@@ -79,10 +75,7 @@ namespace Taxi.WPF.ViewModels.ManagerViewModels
         private bool _visibleDiagramBtn = false;
         public bool VisibleDiagramBtn
         {
-            get
-            {
-                return _visibleDiagramBtn;
-            }
+            get => _visibleDiagramBtn;
             set
             {
                 _visibleDiagramBtn = value;
@@ -90,50 +83,52 @@ namespace Taxi.WPF.ViewModels.ManagerViewModels
             }
         }
 
-        public List<PoezdkaDTO> poezdkaDTOs { get; set; }
+        //public List<PoezdkaDTO> poezdkaDTOs { get; set; }
 
 
         public decimal TotalEarning => _rangePoezdka?.Sum(p => p.Earnings) ?? 0;
 
-        public int TotalCountOrder  => _rangePoezdka?.Sum(p => p.OrderId) ?? 0;
+        public int TotalCountOrder => _rangePoezdka?.Select(p => p.OrderId).Distinct().Count() ?? 0;
 
-        public ObservableCollection<decimal> Values1 { get; set; } = new ObservableCollection<decimal>();
+        public ObservableCollection<decimal> Values1 { get; set; } = [];
 
-        public ObservableCollection<string> Labels { get; } = new ObservableCollection<string>();
+        public ObservableCollection<string> Labels { get; } = [];
 
-        public Func<double, string> Labeler { get; set; } =
-            value => value.ToString();
+        public Func<double, string> Labeler { get; set; } = value => value.ToString();
 
         private List<PoezdkaDTO> _rangePoezdka;
 
-        private RelayCommand _makeDiagrammsCommand;
-        public RelayCommand MakeDiagrammsCommand
+        private AsyncRelayCommand _makeDiagramsCommand;
+        public AsyncRelayCommand MakeDiagramsCommand =>
+            _makeDiagramsCommand ??= new AsyncRelayCommand(async obj =>
+            {
+                var poezdkaDTOs = await _poezdkaService.GetAllPoezdkasAsync();
+                _rangePoezdka = poezdkaDTOs.Where(p => p.StartedAt >= SelectStartDate && p.FinishedAt <= SelectEndDate).ToList();
+                if (SelectedClassSort != "Все") _rangePoezdka = _rangePoezdka.Where(p => p.VehicleClassName == SelectedClassSort).ToList();
+
+
+                var grouped = _rangePoezdka
+                    .GroupBy(p => p.VehicleGosNumber)
+                    .Select(g => new { GosNumber = g.Key, Earnings = g.Sum(p => p.Earnings) })
+                    .ToList();
+
+                Labels.Clear();
+                foreach (var g in grouped)
+                    Labels.Add(g.GosNumber);
+
+                Values1.Clear();
+                foreach (var g in grouped)
+                    Values1.Add(g.Earnings);
+
+                OnPropertyChanged(nameof(TotalCountOrder));
+                OnPropertyChanged(nameof(TotalEarning));
+                ClikedBtn = false;
+                VisibleDiagramBtn = true;
+            });
+
+        private string? AskUserFIlePath(string filter, string defaultFilt)
         {
-            get => _makeDiagrammsCommand ??
-                (_makeDiagrammsCommand = new RelayCommand(obj =>
-                {
-                    if (poezdkaDTOs == null) return;
-                    _rangePoezdka = poezdkaDTOs.Where(p => p.StartedAt >= SelectStartDate && p.FinishedAt <= SelectEndDate).ToList();
-                    if (SelectedClassSort != "Все") _rangePoezdka = _rangePoezdka.Where(p => p.VehicleClassName == SelectedClassSort).ToList();
-                    var gosNumbers = _rangePoezdka.Select(s => s.VehicleGosNumber);
-                    Labels.Clear();
-                    foreach (var g in gosNumbers)
-                        Labels.Add(g);
-
-                    var viruchkaVehicles = _rangePoezdka.Select(s => s.Earnings);
-                    Values1.Clear();
-                    foreach (var v in viruchkaVehicles) Values1.Add(v);
-
-                    OnPropertyChanged(nameof(TotalCountOrder));
-                    OnPropertyChanged(nameof(TotalEarning));
-                    ClikedBtn = false;
-                    VisibleDiagramBtn = true;
-                }));
-        }
-
-        private string AskUserFIlePath(string filter, string defaultFilt)
-        {
-            SaveFileDialog saveFileDialog = new SaveFileDialog { 
+            var saveFileDialog = new SaveFileDialog { 
                 Filter= filter,
                 DefaultExt = defaultFilt,
                 FileName="ВыручкаЗаОпределенныйПериод"
@@ -148,11 +143,17 @@ namespace Taxi.WPF.ViewModels.ManagerViewModels
             var request = new ExportExcelRequest
             {
                 fileName = filePath,
-                ColumnNames = new List<string> { "Госномер", "Выручка", "Заказов"},
-                DataEarnings = _rangePoezdka.Select(p => new DataEarnings { Earnings = p.Earnings, GosNumber = p.VehicleGosNumber, totalOrder = _rangePoezdka.Count(a => a.OrderId == p.OrderId) }).ToList()
+                ColumnNames = { "Госномер", "Выручка", "Заказов"},
+                DataEarnings = _rangePoezdka.GroupBy(p => p.VehicleGosNumber)
+                    .Select(g => new DataEarnings
+                    {
+                        GosNumber = g.Key,
+                        Earnings = g.Sum(p => p.Earnings),
+                        totalOrder = g.Select(p => p.OrderId).Distinct().Count()
+                    }).ToList()
             };
 
-            byte[] excelBytes = await _generationFilesService.GenerateExcelAsync(request);
+            var excelBytes = await _generationFilesService.GenerateExcelAsync(request);
             Debug.WriteLine(excelBytes);
 
             await File.WriteAllBytesAsync(filePath, excelBytes);
@@ -169,12 +170,17 @@ namespace Taxi.WPF.ViewModels.ManagerViewModels
                 Period = $"{SelectStartDate.ToString("dd.MM.yyyy")} - {SelectEndDate.ToString("dd.MM.yyyy")}",
                 ClassVehicle = SelectedClassSort,
                 WhoSform = AppSettings.Instance.userSession.User.FIO,
-                isCreated = DateTime.Now.ToString("g"),
+                isCreated = DateTime.UtcNow.ToString("g"),
                 ColumnNames = new List<string> { "Госномер", "Выручка", "Заказов" },
-                DataEarnings = _rangePoezdka.Select(p => new DataEarnings { Earnings = p.Earnings, GosNumber = p.VehicleGosNumber, totalOrder = _rangePoezdka.Count(a => a.OrderId == p.OrderId) }).ToList()
-
+                DataEarnings = _rangePoezdka.GroupBy(p => p.VehicleGosNumber)
+                    .Select(g => new DataEarnings
+                    {
+                        GosNumber = g.Key,
+                        Earnings = g.Sum(p => p.Earnings),
+                        totalOrder = g.Select(p => p.OrderId).Distinct().Count()
+                    }).ToList()
             };
-            byte[] pdfBytes = await _generationFilesService.GeneratePdfAsync(request);
+            var pdfBytes = await _generationFilesService.GeneratePdfAsync(request);
             await File.WriteAllBytesAsync(filePath, pdfBytes);
         }
 
@@ -182,45 +188,42 @@ namespace Taxi.WPF.ViewModels.ManagerViewModels
 
 
         private AsyncRelayCommand _exportToFile;
-        public AsyncRelayCommand ExportToFileCommand
-        {
-            get => _exportToFile ??
-                (_exportToFile = new AsyncRelayCommand(async obj =>
+        public AsyncRelayCommand ExportToFileCommand =>
+            _exportToFile ??= new AsyncRelayCommand(async obj =>
                 {
                     string askUsFilePath;
                     switch (obj)
                     {
                         case "Excel":
+                        {
+                            askUsFilePath = AskUserFIlePath("Excel (*.xlsx)|*xlsx", ".xlsx");
+                            if (askUsFilePath == null)
                             {
-                                askUsFilePath = AskUserFIlePath("Excel (*.xlsx)|*xlsx", ".xlsx");
-                                if (askUsFilePath == null)
-                                {
-                                    return;
-                                }
-                                await GenExcelAsync(askUsFilePath);
+                                return;
+                            }
+                            await GenExcelAsync(askUsFilePath);
                                 
-                                break;
-                            }
+                            break;
+                        }
                         case "PDF":
+                        {
+                            askUsFilePath = AskUserFIlePath("PDF (*.pdf)|*pdf", ".pdf");
+                            if (askUsFilePath == null)
                             {
-                                askUsFilePath = AskUserFIlePath("PDF (*.pdf)|*pdf", ".pdf");
-                                if (askUsFilePath == null)
-                                {
-                                    return;
-                                }
-                                await GenPDFAsync(askUsFilePath);
-
-                                break;
+                                return;
                             }
+                            await GenPDFAsync(askUsFilePath);
+
+                            break;
+                        }
 
                     }
                 }
-                ));
-        }
+            );
 
         public async Task Load()
         {
-            poezdkaDTOs = await _poezdkaService.GetAllPoezdkasAsync();
+            
             var sort_cl = await _vehiclesServices.GetAllVehicleClassesAsync();
             ClikedBtn = true;
             VisibleDiagramBtn = false;

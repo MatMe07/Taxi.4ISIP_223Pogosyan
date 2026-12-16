@@ -29,12 +29,6 @@ public partial class User
 
     public virtual ClientProfile ClientProfile { get; set; }
 
-    public virtual ICollection<Complaint> ComplaintAuthorUsers { get; set; } = new List<Complaint>();
-
-    public virtual ICollection<Complaint> ComplaintResolvedByNavigations { get; set; } = new List<Complaint>();
-
-    public virtual ICollection<Complaint> ComplaintTargetUsers { get; set; } = new List<Complaint>();
-
     public virtual ICollection<DriverDocument> DriverDocuments { get; set; } = new List<DriverDocument>();
 
     public virtual DriverProfile DriverProfile { get; set; }

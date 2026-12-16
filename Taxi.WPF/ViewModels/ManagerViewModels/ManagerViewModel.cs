@@ -18,16 +18,19 @@ namespace Taxi.WPF.ViewModels.ManagerViewModels
         private readonly ReportsManagerPage _reportsManagerPage;
         private readonly MaintenanceRepairPage _maintenanceRepairPage;
         private readonly VehicleInsurancePage _vehicleInsurancePage;
+        private readonly VehicleAdmissionPage _vehicleAdmissionPage;
 
         public ManagerViewModel(DataCarsPage dataCarsPage,
             ReportsManagerPage reportsManagerPage,
             MaintenanceRepairPage maintenanceRepairPage,
-            VehicleInsurancePage vehicleInsurancePage)
+            VehicleInsurancePage vehicleInsurancePage,
+            VehicleAdmissionPage vehicleAdmissionPage)
         {
             _carsPage = dataCarsPage;
             _reportsManagerPage = reportsManagerPage;
             _maintenanceRepairPage = maintenanceRepairPage;
             _vehicleInsurancePage = vehicleInsurancePage;
+            _vehicleAdmissionPage = vehicleAdmissionPage;
         }
 
         public void Load()
@@ -44,6 +47,7 @@ namespace Taxi.WPF.ViewModels.ManagerViewModels
                 case 0: FrameMain?.Navigate(_carsPage);break;
                 case 1: FrameMain?.Navigate(_maintenanceRepairPage);break;
                 case 2: FrameMain?.Navigate(_vehicleInsurancePage);break;
+                case 3: FrameMain?.Navigate(_vehicleAdmissionPage);break;
                 case 4: FrameMain?.Navigate(_reportsManagerPage);break;
             }
         }

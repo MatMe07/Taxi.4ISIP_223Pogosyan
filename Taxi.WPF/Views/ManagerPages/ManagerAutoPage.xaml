@@ -51,7 +51,7 @@
                 <TabItem.Header >
                     <StackPanel >
                         <materialDesign:PackIcon 
-                                               Kind="ChartBar" />
+                                               Kind="CarInsurance" />
                         <TextBlock HorizontalAlignment="Center" Text="Страхование ТС" />
                     </StackPanel>
                 </TabItem.Header>
@@ -60,7 +60,7 @@
                 <TabItem.Header >
                     <StackPanel >
                         <materialDesign:PackIcon 
-                                               Kind="ChartBar" />
+                                               Kind="AccessTime" />
                         <TextBlock HorizontalAlignment="Center" Text="Допуск ТС" />
                     </StackPanel>
                 </TabItem.Header>
@@ -69,7 +69,7 @@
                 <TabItem.Header >
                     <StackPanel >
                         <materialDesign:PackIcon 
-                                               Kind="Report" />
+                                               Kind="ChartBar" />
                         <TextBlock HorizontalAlignment="Center" Text="Отчёты" />
                     </StackPanel>
                 </TabItem.Header>

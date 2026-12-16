@@ -47,11 +47,7 @@ namespace Taxi.WPF.Services
 
             ResourceDictionary resourceDict = Application.LoadComponent(uri) as ResourceDictionary;
 
-            var paletteHelper = new PaletteHelper();
-            Theme theme = paletteHelper.GetTheme();
 
-            theme.SetBaseTheme(BaseTheme.Dark);
-            paletteHelper.SetTheme(theme);
             Application.Current.Resources.Clear();
 
             Application.Current.Resources.MergedDictionaries.Add(resourceDict);
@@ -66,6 +62,11 @@ namespace Taxi.WPF.Services
             AppSettings.Instance.userSession.User = user;
         }
 
+        public static void RemoveSettings()
+        {
+            AppCache.Cache.Remove(nameof(AppSettings));
+
+        }
         public static void ChangeSettings()
         {
             //AppSettings.Instance = appSettings ??

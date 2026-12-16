@@ -87,10 +87,10 @@ namespace Taxi.WPF.Views
                 //        newMainWindow.Show();
                 //    else
                 //    {
-                //         Application.Current.Shutdown();
+                //        Application.Current.Shutdown();
                 //    }
 
-                //        Window.GetWindow(this).Close();
+                //    Window.GetWindow(this).Close();
                 //    Application.Current.MainWindow = newMainWindow;
 
                 //}

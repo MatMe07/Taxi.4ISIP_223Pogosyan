@@ -30,7 +30,7 @@ namespace Taxi.WPF.ViewModels.ManagerViewModels
         private string _search = "";
         public string Search
         {
-            get { return _search; }
+            get => _search;
             set
             {
                 _search = value;

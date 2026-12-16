@@ -15,12 +15,13 @@ namespace Taxi.WPF
     public partial class MainWindow : Window
     {
 
-
+        AuthorizationPage _authorizationPage;
         public MainWindow(MainViewModel viewModel,
             AuthorizationPage authorizationPage)
         {
             InitializeComponent();
             this.DataContext = viewModel;
+            _authorizationPage = authorizationPage;
             viewModel.frameMain = frameMain;
             if (!AppSettings.Instance.IsAuth)
             {
@@ -28,6 +29,14 @@ namespace Taxi.WPF
                 return;
             }
             //frameMain.Navigate(mainPage);
+
+        }
+
+        public void ExitAccount()
+        {
+            frameMain.Navigate(_authorizationPage);
+            AppSettings.Instance.userSession = null;
+            ConfigurationService.RemoveSettings();
 
         }
 
@@ -65,7 +74,7 @@ namespace Taxi.WPF
 
         private async void Window_Closed(object sender, EventArgs e)
         {
-            if (!AppSettings.Instance.IsAuth) return;
+            //if (!AppSettings.Instance.IsAuth) return;
             await AppCache.Cache.SaveAsync();
         }
 

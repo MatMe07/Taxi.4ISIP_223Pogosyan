@@ -33,7 +33,7 @@ namespace Taxi.WPF.ViewModels.ManagerViewModels
         private string _search = "";
         public string Search
         {
-            get { return _search; }
+            get => _search;
             set
             {
                 _search = value;
@@ -147,52 +147,50 @@ namespace Taxi.WPF.ViewModels.ManagerViewModels
 
 
         private AsyncRelayCommand _deleteSelVehicleCommand;
-        public AsyncRelayCommand DeleteSelVehicleCommand
-        {
-            get => _deleteSelVehicleCommand ??= new AsyncRelayCommand(async obj =>
-                {
+        public AsyncRelayCommand DeleteSelVehicleCommand =>
+            _deleteSelVehicleCommand ??= new AsyncRelayCommand(async obj =>
+            {
 
-                    var selVeh = obj as VehicleDTO; 
-                    if (!selVeh.IsActive)
-                    {
-                        MessageBox.Show( "Автомобиль уже удален!",
+                var selVeh = obj as VehicleDTO; 
+                if (!selVeh.IsActive)
+                {
+                    MessageBox.Show( "Автомобиль уже удален!",
                         "Предупреждение",
                         MessageBoxButton.OK,
                         MessageBoxImage.Warning);
-                        return;
-                    }
-                    var res = MessageBox.Show(
-                        "Действительно ходите удалить?",
-                        "Подтверждение",
-                        MessageBoxButton.YesNo,
-                        MessageBoxImage.Question);
+                    return;
+                }
+                var res = MessageBox.Show(
+                    "Действительно ходите удалить?",
+                    "Подтверждение",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question);
 
-                    if (res != MessageBoxResult.Yes)
-                        return;
+                if (res != MessageBoxResult.Yes)
+                    return;
 
-                    var result = await vehiclesServices.DeleteVehicleAsync(selVeh);
-                    MessageBox.Show(
-                        result.message,
-                        result.IsDeleted ? "Готово" : "Ошибка",
-                        MessageBoxButton.OK,
-                        result.IsDeleted ? MessageBoxImage.Information : MessageBoxImage.Warning);
-                    if (result.IsDeleted)
-                    {
+                var result = await vehiclesServices.DeleteVehicleAsync(selVeh);
+                MessageBox.Show(
+                    result.message,
+                    result.IsDeleted ? "Готово" : "Ошибка",
+                    MessageBoxButton.OK,
+                    result.IsDeleted ? MessageBoxImage.Information : MessageBoxImage.Warning);
+                if (result.IsDeleted)
+                {
 
-                        //VehicleDTOs.Remove(obj as VehicleDTO);
-                        await Load();
-                        //selVeh.IsActive = false;
-                        //var us = VehicleDTOs.FirstOrDefault(u => u.Id == selVeh.Id);
-                        //if (us != null)
-                        //{
-                        //    var ind = VehicleDTOs.IndexOf(us);
-                        //    VehicleDTOs.Remove(us);
-                        //    VehicleDTOs.Insert(ind, us);
-                        //    OnPropertyChanged(nameof(VehicleDTOs));
-                        //}
-                    }
-                });
-        }
+                    //VehicleDTOs.Remove(obj as VehicleDTO);
+                    await Load();
+                    //selVeh.IsActive = false;
+                    //var us = VehicleDTOs.FirstOrDefault(u => u.Id == selVeh.Id);
+                    //if (us != null)
+                    //{
+                    //    var ind = VehicleDTOs.IndexOf(us);
+                    //    VehicleDTOs.Remove(us);
+                    //    VehicleDTOs.Insert(ind, us);
+                    //    OnPropertyChanged(nameof(VehicleDTOs));
+                    //}
+                }
+            });
 
         private void SearchFilt()
         {

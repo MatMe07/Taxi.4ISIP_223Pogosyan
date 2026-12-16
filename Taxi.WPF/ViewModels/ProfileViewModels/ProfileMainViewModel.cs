@@ -17,6 +17,8 @@ namespace Taxi.WPF.ViewModels.ProfileViewModels
 
         private UserDTO? User => AppSettings.Instance.userSession?.User;
 
+        public bool IsDefaultUser => User?.RoleId is 2 or 1;
+
         public string Fio => User?.FIO ?? "—";
         public string Phone => User?.Phone ?? "—";
         public string Rating => (User?.DriverProfile?.Rating ?? User?.ClientProfile?.Rating ?? 0).ToString("0.0");
@@ -37,13 +39,13 @@ namespace Taxi.WPF.ViewModels.ProfileViewModels
         {
             OnPropertyChanged(nameof(Fio));
             OnPropertyChanged(nameof(Phone));
+            OnPropertyChanged(nameof(IsDefaultUser));
             OnPropertyChanged(nameof(Rating));
             OnPropertyChanged(nameof(RegistrationYear));
 
             try
             {
-                TripsCount = User?.RoleId == 2
-                    ? (await _profileService.GetBalanceAndOrderAsync()).OrderCount
+                TripsCount = User?.RoleId == 2 ? (await _profileService.GetBalanceAndOrderAsync()).OrderCount 
                     : (await _profileService.GetClientStatsAsync()).OrderCount;
             }
             catch (Exception ex)
