@@ -18,15 +18,15 @@ namespace Taxi.WPF.Services
             _http = http;
         }
 
-        public async Task<DriverStatsDto> GetBalanceAndOrderAsync()
+        public async Task<UserStatsDto> GetBalanceAndOrderAsync()
         {
-            var response = await _http.GetFromJsonAsync<DriverStatsDto>("api/profile/driver/GetBalanceAndOrder");
+            var response = await _http.GetFromJsonAsync<UserStatsDto>("api/profile/driver/GetBalanceAndOrder");
             return response;
         }
 
-        public async Task<ClientStatsDto> GetClientStatsAsync()
+        public async Task<UserStatsDto> GetClientStatsAsync()
         {
-            var response = await _http.GetFromJsonAsync<ClientStatsDto>("api/profile/client/GetStats");
+            var response = await _http.GetFromJsonAsync<UserStatsDto>("api/profile/client/GetStats");
             return response;
         }
 

@@ -65,7 +65,7 @@ function setRouteInfo() {
     clientElements.driverComingScreen.querySelector('.timeToBe').textContent = `Через ~${driverAddressRoute.durationDisplay} приедет`;
 }
 
-function clearOrderRouteAndMarkers() {
+function clearOrderRouteAndMarkers(isCancel = false) {
     if (!map) return;
 
     if (routeLine) {
@@ -73,6 +73,7 @@ function clearOrderRouteAndMarkers() {
         routeLine = null;
     }
     for (const value of Object.values(MarkerType)) {
+        if (isCancel && value === "clientDefault") continue;
         removeMarker(value);
     };
     // removeMarker(MarkerType.DESTINATION);
@@ -110,6 +111,8 @@ async function focusDriverArrivedOnMap() {
 }
 
 function focusClientAfterCancel() {
+    console.info("\n\n\n\n")
+    console.info(addressUser);
     if (!map || !addressUser) return;
     map.setLocation({
         center: [addressUser.lon, addressUser.lat],
@@ -118,10 +121,11 @@ function focusClientAfterCancel() {
     });
 }
 
-async function showOnlyClientMarkerOnMap() {
+async function showOnlyClientMarkerOnMap(isCancel = false) {
     if (!map) return;
     clearOrderRouteAndMarkers();
-    const coords = addressKudaCoordAddress.coords;
+
+    const coords = isCancel ? [addressUser.lon, addressUser.lat] : addressKudaCoordAddress.coords;
     if (!coords) return;
     await applyPoint(MarkerType.CLIENT_DEFAULT, coords, true);
 }
@@ -163,6 +167,12 @@ function updateORderState(nextState) {
         renderInTripCard();
         drawClientRoute(nextState);
     }
+    else if ( nextState === CLIENT_STATE.ORDER){
+        
+        // showOnlyClientMarkerOnMap(true);
+
+    }
+
     else if (nextState === CLIENT_STATE.ARRIVED) {
         // syncClientLocationToArrivalPoint();
         showOnlyClientMarkerOnMap();

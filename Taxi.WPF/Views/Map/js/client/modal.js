@@ -85,15 +85,16 @@ function btnConfirmAssess() {
     setClientState(CLIENT_STATE.ORDER);
 }
 
-function resetOrderUiAfterCancel() {
+function resetOrderUiAfterCancel(isCancel = false) {
     stopWaitingAnimation();
-    clearOrderRouteAndMarkers();
+    clearOrderRouteAndMarkers(isCancel);
     resetTransientOrderData();
     resetAssessmentUI();
 }
 
 function leaveCanceledToOrder() {
-    resetOrderUiAfterCancel();
+    // resetOrderUiAfterCancel(true);
+    // focusClientAfterCancel();
     showTariffsSkeleton();
     postToHost({ type: 'updateTariffs' });
     setClientState(CLIENT_STATE.ORDER);
@@ -194,20 +195,20 @@ function btnCloseModalWait() {
 function requestOrderCancel() {
     const orderId = CurrentOrder?.toString();
     closeWaitingCancelModal();
-    applyOrderCanceled();
+    applyOrderCanceled(undefined, true)
     if (orderId) {
         postToHost({ type: 'cancelOrder', orderId });
     }
 }
 
-function applyOrderCanceled(payload = {}) {
+function applyOrderCanceled(payload = {}, isCancel = false) {
     if (clientState === CLIENT_STATE.CANCELED && !CurrentOrder) return;
     if (payload.orderId && CurrentOrder && String(payload.orderId) !== String(CurrentOrder)) return;
 
     closeWaitingCancelModal();
-    resetOrderUiAfterCancel();
-    focusClientAfterCancel();
+    resetOrderUiAfterCancel(isCancel);
     showTariffsSkeleton();
+    focusClientAfterCancel();
     postToHost({ type: 'updateTariffs' });
     setClientState(CLIENT_STATE.CANCELED);
     if (payload?.title != null){

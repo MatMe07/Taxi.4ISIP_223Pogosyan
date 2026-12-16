@@ -45,8 +45,19 @@ namespace Taxi.WPF.ViewModels.ProfileViewModels
 
             try
             {
-                TripsCount = User?.RoleId == 2 ? (await _profileService.GetBalanceAndOrderAsync()).OrderCount 
-                    : (await _profileService.GetClientStatsAsync()).OrderCount;
+                UserStatsDto stat = null;
+                switch (User?.RoleId)
+                {
+                    case 2:
+                        stat = await _profileService.GetBalanceAndOrderAsync();
+                        User.DriverProfile.Rating = stat.Rating;
+                        break;
+                    case 1:
+                        stat = await _profileService.GetClientStatsAsync();
+                        User.ClientProfile.Rating = stat.Rating;
+                        break;
+                }
+                TripsCount = stat?.OrderCount ?? 0;
             }
             catch (Exception ex)
             {

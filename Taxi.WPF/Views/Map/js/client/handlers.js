@@ -113,6 +113,7 @@ onHostMessage('setAddressOtkuda', async payload => {
 
 onHostMessage('updateTariff', payload => {
     SetAllTariff(payload.tariffs, payload.routeInfo);
+
 });
 
 onHostMessage('showRoute', async payload => {
@@ -163,7 +164,7 @@ onHostMessage('acceptOrder', async payload => {
 onHostMessage('notifyCancelOrder', payload => {
     console.info('\n\n\n\n');
     console.info(payload);
-    applyOrderCanceled(payload || {});
+    applyOrderCanceled(payload || {}, true);
 });
 
 onHostMessage('arrivedToClient', payload => {
