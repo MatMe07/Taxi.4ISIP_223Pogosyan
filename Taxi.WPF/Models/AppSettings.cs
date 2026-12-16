@@ -49,7 +49,7 @@ namespace Taxi.WPF.Models
 
         public UserSession userSession { get; set; }
 
-        public DateTimeOffset LastSessionDate { get; set; }
+        //public DateTimeOffset LastSessionDate { get; set; }
 
         public event PropertyChangedEventHandler? PropertyChanged;
         public void OnPropertyChanged(string propertyName)

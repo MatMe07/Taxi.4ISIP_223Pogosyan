@@ -51,6 +51,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[dbo].[maintenace_status]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[dbo].[maintenance]",
          "ObjectType": 0
       },

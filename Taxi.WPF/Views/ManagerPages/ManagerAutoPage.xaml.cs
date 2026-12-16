@@ -25,7 +25,7 @@ namespace Taxi.WPF.Views
         public ManagerAutoPage( ManagerViewModel managerViewModel)
         {
             InitializeComponent();
-            managerViewModel.frameMain = frameVehicles;
+            managerViewModel.FrameMain = frameVehicles;
             DataContext = managerViewModel;
             Loaded += (_, _) => managerViewModel.Load();
         }

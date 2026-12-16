@@ -7,7 +7,7 @@
       xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
       d:DataContext="{d:DesignInstance {x:Type local:EditCarViewModel}}"
              mc:Ignorable="d" 
-             d:DesignHeight="600" d:DesignWidth="480">
+             d:DesignHeight="600" d:Width="507">
     <Border Style="{DynamicResource DialogContentBorder}">
         <Grid>
             <Grid.RowDefinitions>
@@ -23,9 +23,7 @@
                                Style="{DynamicResource AppTextBlockTitle}"
                                VerticalAlignment="Center"/>
                 <Button Style="{StaticResource MaterialDesignToolButton}"
-                            HorizontalAlignment="Right"
-                            Width="32" Height="32"
-                            Foreground="{DynamicResource IconBrush}"
+                            HorizontalAlignment="Right" Width="32" Height="32" Foreground="{DynamicResource IconBrush}"
                             Command="{Binding CancelCommand}">
                     <materialDesign:PackIcon Kind="Close" Width="18" Height="18"/>
                 </Button>
@@ -93,8 +91,7 @@
                         <StackPanel Grid.Column="2">
                             <TextBlock Text="Год выпуска *" Style="{DynamicResource AppFieldLabel}"/>
                             <ComboBox Style="{DynamicResource FilterComboBoxStyle}"
-                                          Margin="0"
-                                          materialDesign:HintAssist.Hint="Год"
+                                          Margin="0" materialDesign:HintAssist.Hint="Год"
                                           ItemsSource="{Binding lstYears}"
                                           SelectedItem="{Binding NewVehicle.Year}"/>
                         </StackPanel>
@@ -126,19 +123,15 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <Button Grid.Column="0"
-                            Content="Удалить"
+                <Button Grid.Column="0" Content="Удалить"
                             Style="{StaticResource DialogDangerButtonStyle}"
                             Command="{Binding DeleteCommand}"/>
 
-                <Button Grid.Column="2"
-                            Content="Отмена" Margin="10 0 0 0"
+                <Button Grid.Column="2"  Content="Отмена" Margin="10 0 0 0"
                             Style="{StaticResource DialogCancelButtonStyle}"
                             Command="{Binding CancelCommand}"/>
 
-                <Button Grid.Column="3"
-                            Content="Сохранить изменения"
-                            Style="{StaticResource DialogButtonStyle}"
+                <Button Grid.Column="3" Content="Сохранить изменения" Style="{StaticResource DialogButtonStyle}"
                             Command="{Binding SaveCommand}"/>
             </Grid>
         </Grid>

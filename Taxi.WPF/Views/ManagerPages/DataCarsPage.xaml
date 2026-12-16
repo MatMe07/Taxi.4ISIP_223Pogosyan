@@ -32,7 +32,7 @@
         </Grid>
 
         <StackPanel Grid.Row="1"  Orientation="Horizontal">
-            <Border Style="{StaticResource SearchContainerStyle}">
+            <Border Style="{DynamicResource SearchContainerStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -48,7 +48,7 @@
 
                     <TextBox x:Name="SearchBox"
                      Grid.Column="1" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
-                                 FontSize="15"
+                                 FontSize="15" Margin="0  0 15 0"
                      materialDesign:HintAssist.Hint="Госномер или модель..."
                      materialDesign:TextFieldAssist.DecorationVisibility="Hidden"
                      BorderThickness="0"

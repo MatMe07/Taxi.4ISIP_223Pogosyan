@@ -12,20 +12,23 @@ namespace Taxi.WPF.ViewModels.ManagerViewModels
 {
     public class ManagerViewModel : ViewModelBase
     {
-        public Frame? frameMain { get; set; }
+        public Frame? FrameMain { get; set; }
 
-        private DataCarsPage carsPage;
-        private ReportsManagerPage reportsManagerPage;
+        private readonly DataCarsPage _carsPage;
+        private readonly ReportsManagerPage _reportsManagerPage;
+        private readonly MaintenanceRepairPage _maintenanceRepairPage;
 
-        public ManagerViewModel(DataCarsPage dataCarsPage, ReportsManagerPage reportsManagerPage)
+        public ManagerViewModel(DataCarsPage dataCarsPage,
+            ReportsManagerPage reportsManagerPage, MaintenanceRepairPage maintenanceRepairPage)
         {
-            carsPage = dataCarsPage;
-            this.reportsManagerPage = reportsManagerPage;
+            _carsPage = dataCarsPage;
+            _reportsManagerPage = reportsManagerPage;
+            _maintenanceRepairPage = maintenanceRepairPage;
         }
 
         public void Load()
         {
-            SelectedIndexTC = 0;
+            SelectedIndexTc = 0;
             ChangePage(0);
         }
 
@@ -34,20 +37,21 @@ namespace Taxi.WPF.ViewModels.ManagerViewModels
 
             switch(pId)
             {
-                case 0: frameMain.Navigate(carsPage);break;
-                case 5: frameMain.Navigate(reportsManagerPage);break;
+                case 0: FrameMain?.Navigate(_carsPage);break;
+                case 1: FrameMain?.Navigate(_maintenanceRepairPage);break;
+                case 5: FrameMain?.Navigate(_reportsManagerPage);break;
             }
         }
 
-        private int _selectedIndexTC = 0;
-        public int SelectedIndexTC
+        private int _selectedIndexTc = 0;
+        public int SelectedIndexTc
         {
-            get => _selectedIndexTC;
+            get => _selectedIndexTc;
             set
             {
-                _selectedIndexTC = value;
+                _selectedIndexTc = value;
                 ChangePage(value);
-                OnPropertyChanged(nameof(SelectedIndexTC));
+                OnPropertyChanged(nameof(SelectedIndexTc));
             }
         }
 

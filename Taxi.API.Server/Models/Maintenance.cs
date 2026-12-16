@@ -13,23 +13,25 @@ public partial class Maintenance
 
     public bool IsPlanned { get; set; }
 
-    public DateOnly PlannedDate { get; set; }
+    public DateOnly? PlannedDate { get; set; }
 
-    public DateOnly StartedAt { get; set; }
+    public DateOnly? StartedAt { get; set; }
 
     public DateOnly? FinishedAt { get; set; }
 
     public string Description { get; set; }
 
-    public decimal Cost { get; set; }
+    public decimal? Cost { get; set; }
 
     public int ManagerId { get; set; }
 
-    public string Result { get; set; }
+    public int StatusId { get; set; }
 
     public bool? IsDone { get; set; }
 
     public virtual User Manager { get; set; }
+
+    public virtual MaintenaceStatus Status { get; set; }
 
     public virtual Vehicle Vehicle { get; set; }
 }

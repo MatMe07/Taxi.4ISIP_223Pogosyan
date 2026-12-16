@@ -76,8 +76,7 @@
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
-                    <TextBlock Text="Нет свободных автомобилей"
-                               Style="{DynamicResource AppTextBlockCaption}"
+                    <TextBlock Text="Нет свободных автомобилей" Style="{DynamicResource AppTextBlockCaption}"
                                Foreground="{DynamicResource DangerBrush}" Margin="0 6 0 0"
                                Visibility="{Binding HasNoVehicles, Converter={StaticResource boolToVisibilityConverter}}"/>
 

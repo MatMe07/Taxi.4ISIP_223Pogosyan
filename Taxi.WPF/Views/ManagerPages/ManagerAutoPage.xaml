@@ -22,7 +22,7 @@
         <TabControl  Grid.Column="0" 
                           Style="{StaticResource TabControlStyle}"
                           TabStripPlacement="Left"
-                     SelectedIndex="{Binding SelectedIndexTC}"
+                     SelectedIndex="{Binding SelectedIndexTc}"
                      ItemContainerStyle="{StaticResource CustomTabItemStyle}"
                      >
 
@@ -50,8 +50,7 @@
             <TabItem   Tag="Топливо" Margin="5">
                 <TabItem.Header >
                     <StackPanel >
-                        <materialDesign:PackIcon 
-                                               Kind="Fuel" />
+                        <materialDesign:PackIcon   Kind="Fuel" />
                         <TextBlock HorizontalAlignment="Center" Text="Топливо" />
                     </StackPanel>
                 </TabItem.Header>

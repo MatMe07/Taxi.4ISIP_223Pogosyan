@@ -33,6 +33,8 @@ public partial class TaxiBaseContext : DbContext
 
     public virtual DbSet<DriverProfile> DriverProfiles { get; set; }
 
+    public virtual DbSet<MaintenaceStatus> MaintenaceStatuses { get; set; }
+
     public virtual DbSet<Maintenance> Maintenances { get; set; }
 
     public virtual DbSet<Order> Orders { get; set; }
@@ -65,7 +67,7 @@ public partial class TaxiBaseContext : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Data Source=(localdb)\\MSSQLLocalDB;Initial Catalog=TaxiBase;Integrated Security=True");
+        => optionsBuilder.UseSqlServer("Data Source=(localdb)\\MSSQLLocalDB;Initial Catalog=TaxiBase;Integrated Security=True;Encrypt=True");
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -302,6 +304,16 @@ public partial class TaxiBaseContext : DbContext
                 .HasConstraintName("FK__driver_pr__user___656C112C");
         });
 
+        modelBuilder.Entity<MaintenaceStatus>(entity =>
+        {
+            entity.ToTable("maintenace_status");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Name)
+                .HasMaxLength(50)
+                .HasColumnName("name");
+        });
+
         modelBuilder.Entity<Maintenance>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PK__maintena__3213E83FC975D5FC");
@@ -320,17 +332,19 @@ public partial class TaxiBaseContext : DbContext
             entity.Property(e => e.IsPlanned).HasColumnName("is_planned");
             entity.Property(e => e.ManagerId).HasColumnName("manager_id");
             entity.Property(e => e.PlannedDate).HasColumnName("planned_date");
-            entity.Property(e => e.Result)
-                .IsRequired()
-                .HasMaxLength(255)
-                .HasColumnName("result");
             entity.Property(e => e.StartedAt).HasColumnName("started_at");
+            entity.Property(e => e.StatusId).HasColumnName("status_id");
             entity.Property(e => e.VehicleId).HasColumnName("vehicle_id");
 
             entity.HasOne(d => d.Manager).WithMany(p => p.Maintenances)
                 .HasForeignKey(d => d.ManagerId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK__maintenan__manag__7D439ABD");
+
+            entity.HasOne(d => d.Status).WithMany(p => p.Maintenances)
+                .HasForeignKey(d => d.StatusId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_maintenance_maintenace_status");
 
             entity.HasOne(d => d.Vehicle).WithMany(p => p.Maintenances)
                 .HasForeignKey(d => d.VehicleId)

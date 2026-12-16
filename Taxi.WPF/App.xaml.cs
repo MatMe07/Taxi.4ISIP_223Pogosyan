@@ -75,6 +75,7 @@ namespace Taxi.WPF
 
 
             services.AddTransient<VehiclesServices>();
+            services.AddTransient<MaintenanceService>();
             services.AddTransient<PoezdkaService>();
             services.AddTransient<GenerationFilesService>();
             services.AddTransient<UsersServices>();
@@ -122,6 +123,11 @@ namespace Taxi.WPF
 
             services.AddTransient<ManagerViewModel>();
             services.AddTransient<ManagerAutoPage>();
+            services.AddTransient<MaintenanceRepairViewModel>();
+            services.AddTransient<MaintenanceRepairPage>();
+
+            services.AddTransient<AddEditMaintenanceUC>();
+            services.AddTransient<AddEditMaintenanceViewModel>();
 
             services.AddTransient<DataCarsViewModel>();
             services.AddTransient<DataCarsPage>();

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using MaterialDesignThemes.Wpf;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -39,12 +40,18 @@ namespace Taxi.WPF.Services
         
         public void ChangeThems()
         {
+
             string style = AppSettings.Instance.Theme;
 
             var uri = new Uri("Styles/Thems/" + style + ".xaml", UriKind.Relative);
 
             ResourceDictionary resourceDict = Application.LoadComponent(uri) as ResourceDictionary;
 
+            var paletteHelper = new PaletteHelper();
+            Theme theme = paletteHelper.GetTheme();
+
+            theme.SetBaseTheme(BaseTheme.Dark);
+            paletteHelper.SetTheme(theme);
             Application.Current.Resources.Clear();
 
             Application.Current.Resources.MergedDictionaries.Add(resourceDict);

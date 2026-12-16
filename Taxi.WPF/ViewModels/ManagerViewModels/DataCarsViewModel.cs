@@ -79,22 +79,22 @@ namespace Taxi.WPF.ViewModels.ManagerViewModels
         {
             get
             {
-                return _btnAddCar ??
-                    (_btnAddCar = new AsyncRelayCommand(
+                return _btnAddCar ??= new AsyncRelayCommand(
                         async obj=>
                         {
                             
                             //var view = new AddCarsUC();
                             var newVehicle = await DialogHost.Show(AddCars, "AddVehicleDialog");
 
-                            if (newVehicle != null && newVehicle is VehicleDTO newVeh)
+                            if (newVehicle is VehicleDTO newVeh)
                             {
-                                var newId = VehicleDTOs.LastOrDefault()?.Id + 1;
-                                newVeh.Id = newId ?? 1;
-                                VehicleDTOs.Add(newVeh);
+                                Load();
+                                //var newId = VehicleDTOs.LastOrDefault()?.Id + 1;
+                                //newVeh.Id = newId ?? 1;
+                                //VehicleDTOs.Add(newVeh);
                             }
                         }   
-                        ));
+                        );
             }
         }
 
@@ -119,24 +119,25 @@ namespace Taxi.WPF.ViewModels.ManagerViewModels
                             var result= await DialogHost.Show(EditCarUC, "AddVehicleDialog") as (VehicleDTO editVehicle, bool isDelete)?;
                             if (result != null)
                             {
-                                isDelete = result.Value.isDelete;
-                                editVehicle = result.Value.editVehicle;
+                                await Load();
+                                //isDelete = result.Value.isDelete;
+                                //editVehicle = result.Value.editVehicle;
 
-                                if (!isDelete)
-                                    VehicleDTOs[VehicleDTOs.IndexOf(selVeh)] = editVehicle;
-                                else
-                                {
-                                    selVeh.IsActive = false;
-                                    var us = VehicleDTOs.FirstOrDefault(u => u.Id == selVeh.Id);
-                                    if (us != null)
-                                    {
-                                        var ind = VehicleDTOs.IndexOf(us);
-                                        VehicleDTOs.Remove(us);
-                                        VehicleDTOs.Insert(ind, us);
-                                        OnPropertyChanged(nameof(VehicleDTOs));
-                                    }
+                                //if (!isDelete)
+                                //    VehicleDTOs[VehicleDTOs.IndexOf(selVeh)] = editVehicle;
+                                //else
+                                //{
+                                //    selVeh.IsActive = false;
+                                //    var us = VehicleDTOs.FirstOrDefault(u => u.Id == selVeh.Id);
+                                //    if (us != null)
+                                //    {
+                                //        var ind = VehicleDTOs.IndexOf(us);
+                                //        VehicleDTOs.Remove(us);
+                                //        VehicleDTOs.Insert(ind, us);
+                                //        OnPropertyChanged(nameof(VehicleDTOs));
+                                //    }
 
-                                }
+                                //}
                                     //VehicleDTOs.Remove(obj as VehicleDTO);
                             }
                         }
@@ -148,8 +149,7 @@ namespace Taxi.WPF.ViewModels.ManagerViewModels
         private AsyncRelayCommand _deleteSelVehicleCommand;
         public AsyncRelayCommand DeleteSelVehicleCommand
         {
-            get => _deleteSelVehicleCommand ??
-                (_deleteSelVehicleCommand = new AsyncRelayCommand(async obj =>
+            get => _deleteSelVehicleCommand ??= new AsyncRelayCommand(async obj =>
                 {
 
                     var selVeh = obj as VehicleDTO; 
@@ -181,23 +181,24 @@ namespace Taxi.WPF.ViewModels.ManagerViewModels
                     {
 
                         //VehicleDTOs.Remove(obj as VehicleDTO);
-
-                        selVeh.IsActive = false;
-                        var us = VehicleDTOs.FirstOrDefault(u => u.Id == selVeh.Id);
-                        if (us != null)
-                        {
-                            var ind = VehicleDTOs.IndexOf(us);
-                            VehicleDTOs.Remove(us);
-                            VehicleDTOs.Insert(ind, us);
-                            OnPropertyChanged(nameof(VehicleDTOs));
-                        }
+                        await Load();
+                        //selVeh.IsActive = false;
+                        //var us = VehicleDTOs.FirstOrDefault(u => u.Id == selVeh.Id);
+                        //if (us != null)
+                        //{
+                        //    var ind = VehicleDTOs.IndexOf(us);
+                        //    VehicleDTOs.Remove(us);
+                        //    VehicleDTOs.Insert(ind, us);
+                        //    OnPropertyChanged(nameof(VehicleDTOs));
+                        //}
                     }
-                }));
+                });
         }
 
         private void SearchFilt()
         {
-            var list = _allVehicleDTOs.Where(v => v.GovNumber.ToLower().Contains(Search.ToLower()) || v.Model.ToLower().Contains(Search?.ToLower())).ToList();
+            var list = _allVehicleDTOs.Where(v => v.GovNumber.Contains(Search, StringComparison.OrdinalIgnoreCase) 
+            || v.Model.Contains(Search, StringComparison.OrdinalIgnoreCase)).ToList();
 
             if (SelectedClassSort != "Все")
             {
@@ -209,30 +210,30 @@ namespace Taxi.WPF.ViewModels.ManagerViewModels
             }
 
             VehicleDTOs.Clear();
-            foreach (VehicleDTO v in list)
+            foreach (var v in list)
                 VehicleDTOs.Add(v);
         }
 
-        public async void Load()
+        public async Task Load()
         {
             _allVehicleDTOs = await vehiclesServices.GetAllVehiclesAsync();
             //SortClasses = new ObservableCollection<string>(_allVehicleDTOs.Select(s => s.ClassName).Distinct());
             //VehicleDTOs = new ObservableCollection<VehicleDTO>( await ManagerService.GetAllVehiclesAsync());
             SortClasses.Clear();
-            foreach(string s in _allVehicleDTOs.Select(s => s.ClassName).Distinct())
+            foreach(var s in _allVehicleDTOs.Select(s => s.ClassName).Distinct())
                 SortClasses.Add(s);
             SortClasses.Insert(0, "Все");
 
 
             SortDopusks.Clear();
-            foreach(string s in _allVehicleDTOs.Select(s => s.AdmissionStatus).Distinct())
+            foreach(var s in _allVehicleDTOs.Select(s => s.AdmissionStatus).Distinct())
                 SortDopusks.Add(s);
             SortDopusks.Insert(0, "Все");
 
 
 
             VehicleDTOs.Clear();
-            foreach(VehicleDTO v in _allVehicleDTOs)
+            foreach(var v in _allVehicleDTOs)
                 VehicleDTOs.Add(v);
         }
     }

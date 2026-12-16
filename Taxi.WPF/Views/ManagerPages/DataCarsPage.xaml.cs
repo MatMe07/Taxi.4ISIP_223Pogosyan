@@ -25,7 +25,7 @@ namespace Taxi.WPF.Views.ManagerPages
         {
             InitializeComponent();
             DataContext = dataCarsView;
-            Loaded += (_, _) => dataCarsView.Load();
+            Loaded += async (_, _) => await dataCarsView.Load();
         }
         private void DataGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
