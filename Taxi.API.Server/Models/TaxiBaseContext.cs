@@ -667,11 +667,7 @@ public partial class TaxiBaseContext : DbContext
                 .HasColumnName("doc_number");
             entity.Property(e => e.DocTypeId).HasColumnName("doc_type_id");
             entity.Property(e => e.EndDate).HasColumnName("end_date");
-            entity.Property(e => e.FilePath)
-                .IsRequired()
-                .HasMaxLength(255)
-                .HasColumnName("file_path");
-            entity.Property(e => e.IsVerified).HasColumnName("is_verified");
+            entity.Property(e => e.IsActive).HasColumnName("is_active");
             entity.Property(e => e.StartDate).HasColumnName("start_date");
             entity.Property(e => e.VehicleId).HasColumnName("vehicle_id");
             entity.Property(e => e.VerifiedAt)
@@ -736,7 +732,6 @@ public partial class TaxiBaseContext : DbContext
                 .IsRequired()
                 .HasMaxLength(255)
                 .HasColumnName("tech_comment");
-            entity.Property(e => e.TechStateOk).HasColumnName("tech_state_ok");
             entity.Property(e => e.VehicleId).HasColumnName("vehicle_id");
 
             entity.HasOne(d => d.Driver).WithMany(p => p.Waybills)

@@ -1,0 +1,98 @@
+<Page x:Class="Taxi.WPF.Views.ManagerPages.VehicleInsurancePage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+      xmlns:localVm="clr-namespace:Taxi.WPF.ViewModels.ManagerViewModels"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="1000"
+      d:DataContext="{d:DesignInstance Type={x:Type localVm:VehicleInsuranceViewModel}}"
+      Title="Страхование ТС">
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto"/>
+            <RowDefinition Height="auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0 15">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="Страхование ТС" Style="{DynamicResource AppTextBlockTitle}" VerticalAlignment="Center"/>
+            <Button Content="Добавить страховку" Grid.Column="1"
+                    Command="{Binding BtnAddInsuranceCommand}"
+                    HorizontalAlignment="Right" Style="{DynamicResource buttonAdd}" />
+        </Grid>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal">
+            <Border Style="{DynamicResource SearchContainerStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Button Width="40" Height="40"
+                            Style="{DynamicResource MaterialDesignToolButton}">
+                        <materialDesign:PackIcon Kind="Magnify" Opacity=".56" Height="25" Width="25" />
+                    </Button>
+                    <TextBox Grid.Column="1"
+                             Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
+                             FontSize="15" Margin="0 0 15 0"
+                             materialDesign:HintAssist.Hint="Госномер или номер полиса"
+                             materialDesign:TextFieldAssist.DecorationVisibility="Hidden"
+                             BorderThickness="0"
+                             Style="{DynamicResource SearchTextBoxStyle}"
+                             MinWidth="260" />
+                </Grid>
+            </Border>
+        </StackPanel>
+
+        <DataGrid Grid.Row="2" Margin="0 10 0 0"
+                  AutoGenerateColumns="False" GridLinesVisibility="Horizontal"
+                  HorizontalContentAlignment="Stretch"
+                  IsReadOnly="True"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  Style="{DynamicResource dataGrid}"
+                  ItemsSource="{Binding Documents}"
+                  ColumnHeaderStyle="{DynamicResource dataGridTextColumn}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ТС" Binding="{Binding VehicleName}" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Госномер" Binding="{Binding GovNumber}" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Тип страховки" Binding="{Binding DocTypeName}" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Номер полиса" Binding="{Binding DocNumber}" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Дата начала" Binding="{Binding StartDate}" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Дата окончания" Binding="{Binding EndDate}" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Менеджер" Binding="{Binding VerifiedByUserFio}" IsReadOnly="True"/>
+                <DataGridCheckBoxColumn Header="Активен" Binding="{Binding IsActive}" IsReadOnly="True"/>
+
+                <DataGridTemplateColumn Header="Действие" MinWidth="135">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Height="32" Width="32" Margin="5 0"
+                                        ToolTip="Редактировать страховку"
+                                        CommandParameter="{Binding}"
+                                        Command="{Binding DataContext.BtnEditInsuranceCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                        Style="{DynamicResource MaterialDesignIconForegroundButton}">
+                                    <materialDesign:PackIcon Kind="Pencil" Width="18" Height="18" />
+                                </Button>
+                                <Button Height="32" Width="32" Margin="5 0"
+                                        ToolTip="Деактивировать страховку"
+                                        CommandParameter="{Binding}"
+                                        Command="{Binding DataContext.BtnDeleteInsuranceCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                        Style="{DynamicResource MaterialDesignIconForegroundButton}">
+                                    <materialDesign:PackIcon Kind="Delete" Width="18" Height="18" />
+                                </Button>
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</Page>

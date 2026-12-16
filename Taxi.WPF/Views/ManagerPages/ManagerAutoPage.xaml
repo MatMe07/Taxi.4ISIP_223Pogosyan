@@ -47,20 +47,12 @@
                 </TabItem.Header>
             </TabItem>
 
-            <TabItem   Tag="Топливо" Margin="5">
-                <TabItem.Header >
-                    <StackPanel >
-                        <materialDesign:PackIcon   Kind="Fuel" />
-                        <TextBlock HorizontalAlignment="Center" Text="Топливо" />
-                    </StackPanel>
-                </TabItem.Header>
-            </TabItem>
-            <TabItem   Tag="Страхование" Margin="5">
+            <TabItem   Tag="Страхование ТС" Margin="5">
                 <TabItem.Header >
                     <StackPanel >
                         <materialDesign:PackIcon 
                                                Kind="ChartBar" />
-                        <TextBlock HorizontalAlignment="Center" Text="Страхование" />
+                        <TextBlock HorizontalAlignment="Center" Text="Страхование ТС" />
                     </StackPanel>
                 </TabItem.Header>
             </TabItem>

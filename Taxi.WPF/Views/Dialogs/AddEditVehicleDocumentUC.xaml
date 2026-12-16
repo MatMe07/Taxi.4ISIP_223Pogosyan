@@ -1,0 +1,106 @@
+<UserControl x:Class="Taxi.WPF.Views.Dialogs.AddEditVehicleDocumentUC"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Taxi.WPF.ViewModels.DialogsVM"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             d:DataContext="{d:DesignInstance {x:Type local:AddEditVehicleDocumentViewModel}}"
+             mc:Ignorable="d" 
+             d:DesignHeight="520" d:DesignWidth="460" MaxWidth="460">
+    <Border Style="{DynamicResource DialogContentBorder}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="0 0 0 10">
+                <TextBlock Text="{Binding Title}" Style="{DynamicResource AppTextBlockTitle}" VerticalAlignment="Center"/>
+                <Button Style="{StaticResource MaterialDesignToolButton}" HorizontalAlignment="Right" Width="32" Height="32"
+                        Foreground="{DynamicResource IconBrush}" Command="{Binding CancelCommand}">
+                    <materialDesign:PackIcon Kind="Close" Width="18" Height="18"/>
+                </Button>
+            </Grid>
+
+            <Border Grid.Row="1" Height="1" Background="{DynamicResource DividerBrush}" Margin="0 0 0 12"/>
+
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                    <TextBlock Text="Менеджер, утвердивший страховку" Style="{DynamicResource AppFieldLabel}"/>
+                    <TextBox Style="{StaticResource AppTextBoxReadOnly}" Margin="0 0 0 8" IsReadOnly="True"
+                             Text="{Binding ManagerFio, Mode=OneWay}"/>
+
+                    <TextBlock Text="Автомобиль *" Style="{DynamicResource AppFieldLabel}"/>
+                    <ComboBox Style="{StaticResource FilterComboBoxStyle}" Margin="0 0 0 8"
+                              materialDesign:HintAssist.Hint="Выберите ТС"
+                              IsEnabled="{Binding CanEditVehicleOrType}"
+                              ItemsSource="{Binding Vehicles}" SelectedItem="{Binding SelectedVehicle}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock>
+                                    <Run Text="{Binding GovNumber}"/>
+                                    <Run Text=" · "/>
+                                    <Run Text="{Binding Brand}"/>
+                                    <Run Text=" "/>
+                                    <Run Text="{Binding Model}"/>
+                                </TextBlock>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <TextBlock Text="Тип страховки *" Style="{DynamicResource AppFieldLabel}"/>
+                    <ComboBox Style="{StaticResource FilterComboBoxStyle}" Margin="0 0 0 8"
+                              materialDesign:HintAssist.Hint="Тип страховки"
+                              IsEnabled="{Binding CanEditVehicleOrType}"
+                              ItemsSource="{Binding DocTypes}" DisplayMemberPath="Name"
+                              SelectedItem="{Binding SelectedDocType}"/>
+
+                    <TextBlock Text="Номер полиса *" Style="{DynamicResource AppFieldLabel}"/>
+                    <TextBox Style="{StaticResource AppTextBox}" Margin="0 0 0 8"
+                             IsEnabled="{Binding CanEditRecord}"
+                             materialDesign:HintAssist.Hint="Номер полиса"
+                             Text="{Binding Model.DocNumber, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <Grid Margin="0 0 0 8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Дата начала *" Style="{DynamicResource AppFieldLabel}"/>
+                            <DatePicker Style="{StaticResource AppDatePicker}" Margin="0"
+                                        IsEnabled="{Binding CanEditVehicleOrType}"
+                                        SelectedDate="{Binding StartDateDt, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Дата окончания" Style="{DynamicResource AppFieldLabel}"/>
+                            <DatePicker Style="{StaticResource AppDatePicker}" Margin="0"
+                                        IsEnabled="{Binding CanEditRecord}"
+                                        SelectedDate="{Binding EndDateDt, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <CheckBox Content="Активен" Margin="0 8 0 0"
+                              IsChecked="{Binding Model.IsActive, Mode=TwoWay}"
+                              IsEnabled="{Binding CanEditRecord}"
+                              Style="{DynamicResource MaterialDesignCheckBox}"/>
+                </StackPanel>
+            </ScrollViewer>
+
+            <Border Grid.Row="3" Height="1" Background="{DynamicResource DividerBrush}" Margin="0 16 0 12"/>
+
+            <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Отмена" Style="{DynamicResource DialogCancelButtonStyle}" Command="{Binding CancelCommand}"/>
+                <Button Content="{Binding SaveButtonText}" Style="{DynamicResource DialogButtonStyle}"
+                        IsEnabled="{Binding CanEditRecord}" Command="{Binding SaveCommand}"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

@@ -6,18 +6,13 @@ using static Taxi.API.Server.Services.GenerationFilesService;
 
 namespace Taxi.API.Server.Services
 {
-    public class VehiclesServices : BaseService
+    public class VehiclesServices(TaxiBaseContext context) : BaseService(context)
     {
-        public VehiclesServices(TaxiBaseContext context) : base(context)
-        {
-        }
-
-        public async Task<List<VehicleDTO>> GetAllVehiclesAsync()
+        public List<VehicleDTO> GetAllVehiclesAsync()
         {
             var lstVehiclesDTO = new List<VehicleDTO>();
             var docsType = _context.VehicleDocumentTypes.ToList();
 
-            //var vehicles = _context.Vehicles.Include(v => v.Maintenances).Include(v => v.VehicleDocuments).ThenInclude(d=>d.DocType).ToList();
             foreach (var v in _context.Vehicles.Select(v => new {
                 v.Id,
                 Class = v.Class.Name,
@@ -28,7 +23,7 @@ namespace Taxi.API.Server.Services
                 v.Model,
                 v.Maintenances,
                 v.VehicleDocuments,
-                DocTypes = v.VehicleDocuments.Where(v => v.IsVerified).Select(d => d.DocType)
+                DocTypes = v.VehicleDocuments.Where(v => v.IsActive).Select(d => d.DocType)
             }))
             {
                 var dop = v.DocTypes.Union(docsType).FirstOrDefault();
@@ -55,7 +50,6 @@ namespace Taxi.API.Server.Services
                     Year = v.Year,
                     ClassName = v.Class,
                     IsActive = v.IsActive,
-                    //dopuskText = string.IsNullOrWhiteSpace(dopusk) ? "Готово" : dopusk,
                     HasActiveMaintenance = TO?.IsDone ?? false,
                     HasOsago = (dop?.Id ?? -1) == 3,
                     HasTechCheck = (dop?.Id ?? -1) == 4,
@@ -120,14 +114,9 @@ namespace Taxi.API.Server.Services
             return ("Данные автомобиля обновлены.", true);
         }
 
-        private async Task<Vehicle> GetVehicleAsync(int id)
-        {
-            return await _context.Vehicles.FirstOrDefaultAsync(v => v.Id == id);
-        }
-
         public async Task<(string, bool)> DeleteVehicleAsync(int id)
         {
-            var vehicle = await GetVehicleAsync(id);
+            var vehicle = await _context.Vehicles.FirstOrDefaultAsync(v => v.Id == id);
             if (vehicle == null)
                 return ("Автомобиль с таким госномером не найден.", false);
 

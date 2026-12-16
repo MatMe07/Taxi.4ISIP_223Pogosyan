@@ -9,20 +9,12 @@ namespace Taxi.API.Server.Controllers
     [ApiController]
     [Authorize]
     [Route("api/vehicle")]
-    public class VehiclesController : ControllerBase
+    public class VehiclesController(VehiclesServices services) : ControllerBase
     {
-
-        private readonly VehiclesServices services;
-        public VehiclesController(VehiclesServices services)
-        {
-            this.services = services;
-        }
-
-
         [HttpGet("getAllVehicles")]
-        public async Task<IActionResult> GetAllVehiclesAsync()
+        public IActionResult GetAllVehiclesAsync()
         {
-            List<VehicleDTO> lst = await services.GetAllVehiclesAsync();
+            var lst = services.GetAllVehiclesAsync();
             return Ok(lst);
         }
 

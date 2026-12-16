@@ -18,7 +18,6 @@ namespace Taxi.API.Server.Services
                 VehicleId = waybill.VehicleId,
                 VehicleGovNumber = waybill.Vehicle?.GovNumber ?? "",
                 VehicleBrandModel = waybill.Vehicle is null ? "" : $"{waybill.Vehicle.Brand} {waybill.Vehicle.Model}".Trim(),
-                TechStateOk = waybill.TechStateOk,
                 TechComment = waybill.TechComment,
                 MedcheckAt = waybill.MedcheckAt,
                 MedcheckResultOk = waybill.MedcheckStateOk,
@@ -35,20 +34,39 @@ namespace Taxi.API.Server.Services
             var now = DateTime.UtcNow;
             var threshold = now.AddHours(-24);
 
-            var stale = await _context.Waybills.Include(w => w.Shift)
-                .Where(w => w.ReturnTime == null && w.StartedAt < threshold).ToListAsync();
+            var waybills = await _context.Waybills.Include(w => w.Shift)
+                .Where(w => w.ReturnTime == null && (w.StartedAt < threshold || w.Shift != null && w.Shift.ClosedAt != null))
+                .ToListAsync();
 
-            if (stale.Count == 0) return;
+            if (waybills.Count == 0) return;
 
-            foreach (var waybill in stale)
+            foreach (var waybill in waybills)
             {
-                waybill.ReturnTime = waybill.StartedAt.AddHours(24);
                 var shift = waybill.Shift;
-                if (shift == null || shift.ClosedAt != null) continue;
-                shift.ClosedAt = now;
-                shift.OrdersCount = await _context.Orders.CountAsync(o =>
-                    o.DriverId == waybill.DriverId && o.CancelledAt == null &&
-                    o.CreatedAt >= shift.OpenedAt && o.CreatedAt <= now);
+                if (waybill.StartedAt < threshold)
+                {
+                    waybill.ReturnTime = waybill.StartedAt.AddHours(24);
+                    if (shift != null && shift.ClosedAt == null)
+                    {
+                        shift.ClosedAt = now;
+                        shift.OrdersCount = await _context.Orders.CountAsync(o =>
+                            o.DriverId == waybill.DriverId && o.CancelledAt == null &&
+                            o.CreatedAt >= shift.OpenedAt && o.CreatedAt <= now);
+                    }
+                    continue;
+                }
+
+                // Дозакрытие старых записей, где смена уже была закрыта, но ReturnTime не проставлен.
+                if (shift?.ClosedAt != null)
+                {
+                    waybill.ReturnTime = shift.ClosedAt;
+                    if (shift.OrdersCount == null)
+                    {
+                        shift.OrdersCount = await _context.Orders.CountAsync(o =>
+                            o.DriverId == waybill.DriverId && o.CancelledAt == null &&
+                            o.CreatedAt >= shift.OpenedAt && o.CreatedAt <= shift.ClosedAt);
+                    }
+                }
             }
 
             await _context.SaveChangesAsync();
@@ -78,11 +96,13 @@ namespace Taxi.API.Server.Services
 
         public async Task<List<WaybillDTO>> GetMyAsync(int userId)
         {
+            await ExpireStaleAsync();
+
             var driver = await _context.DriverProfiles
                 .FirstOrDefaultAsync(d => d.UserId == userId);
             if (driver == null) return [];
 
-            var waybills = await _context.Waybills .Include(w => w.Vehicle)
+            var waybills = await _context.Waybills.Include(w => w.Vehicle)
                 .Include(w => w.Shift).Where(w => w.DriverId == driver.Id)
                 .OrderByDescending(w => w.StartedAt).ToListAsync();
 
@@ -111,14 +131,13 @@ namespace Taxi.API.Server.Services
             if (vehicle == null || !vehicle.IsActive)
                 return new WaybillResponse { Message = "Автомобиль недоступен", Code = "NoTech" };
 
-            var vehicleBusy = await _context.Waybills
-                .AnyAsync(w => w.VehicleId == vehicle.Id && w.ReturnTime == null);
+            var vehicleBusy = await _context.Waybills.AnyAsync(w => w.VehicleId == vehicle.Id && w.ReturnTime == null);
             if (vehicleBusy)
                 return new WaybillResponse { Message = "Автомобиль уже занят другим путевым листом", Code = "Busy" };
 
             var today = DateOnly.FromDateTime(DateTime.UtcNow);
             var verifiedDocTypeIds = vehicle.VehicleDocuments
-                .Where(d => d.IsVerified && (d.EndDate == null || d.EndDate >= today))
+                .Where(d => d.IsActive && (d.EndDate == null || d.EndDate >= today))
                 .Select(d => d.DocTypeId).ToList();
 
             var onMaintenance = vehicle.Maintenances.Any(m => m.IsDone == false);
@@ -148,10 +167,9 @@ namespace Taxi.API.Server.Services
             {
                 DriverId = driver.Id,
                 VehicleId = vehicle.Id,
-                Number = $"ПЛ-{now:yyyyMMdd}-{vehicle.GovNumber}-{Guid.NewGuid().ToString("N")[..4].ToUpper()}",
+                Number = $"ПЛ-{now:yyyyMMdd}-{vehicle.GovNumber}-{Guid.NewGuid().ToString()[..4].ToUpper()}",
                 StartedAt = now,
                 ReturnTime = null,
-                TechStateOk = true,
                 TechComment = request.TechComment?.Trim() ?? "",
                 MedcheckAt = now,
                 MedcheckStateOk = true,
@@ -206,13 +224,14 @@ namespace Taxi.API.Server.Services
                 o.CancelledAt == null &&
                 o.CreatedAt >= waybill.Shift.OpenedAt &&
                 o.CreatedAt <= now);
+            waybill.ReturnTime = now;
 
             await _context.SaveChangesAsync();
 
             return new WaybillResponse
             {
                 Success = true,
-                Message = "Запрос на закрытие смены отправлен",
+                Message = "Смена закрыта",
                 Code = "Ok",
                 Waybill = ToDto(waybill)
             };

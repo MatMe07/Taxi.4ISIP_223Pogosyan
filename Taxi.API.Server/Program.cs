@@ -85,6 +85,7 @@ builder.Services.AddTransient<DriverAssignmentService>();
 
 builder.Services.AddTransient<PoesdkaService>();
 builder.Services.AddTransient<MaintenanceService>();
+builder.Services.AddTransient<VehicleDocumentsService>();
 builder.Services.AddTransient<WaybillService>();
 builder.Services.AddTransient<UsersService>();
 builder.Services.AddTransient<GenerationFilesService>();

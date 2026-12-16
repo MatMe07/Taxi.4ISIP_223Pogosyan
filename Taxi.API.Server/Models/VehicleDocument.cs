@@ -19,11 +19,9 @@ public partial class VehicleDocument
 
     public DateOnly? EndDate { get; set; }
 
-    public string FilePath { get; set; }
-
-    public bool IsVerified { get; set; }
-
     public int VerifiedByUserId { get; set; }
+
+    public bool IsActive { get; set; }
 
     public DateTime VerifiedAt { get; set; }
 

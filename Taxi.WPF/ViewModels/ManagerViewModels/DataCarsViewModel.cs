@@ -155,8 +155,7 @@ namespace Taxi.WPF.ViewModels.ManagerViewModels
                     var selVeh = obj as VehicleDTO; 
                     if (!selVeh.IsActive)
                     {
-                        MessageBox.Show(
-                        "Автомобиль уже удален!",
+                        MessageBox.Show( "Автомобиль уже удален!",
                         "Предупреждение",
                         MessageBoxButton.OK,
                         MessageBoxImage.Warning);

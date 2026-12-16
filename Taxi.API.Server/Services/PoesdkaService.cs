@@ -36,6 +36,24 @@ namespace Taxi.API.Server.Services
                     isAllowed = false,
                     code = RideResponseCode.NoWaybill
                 };
+
+            if (waybill.Shift?.ClosedAt != null)
+            {
+                waybill.ReturnTime = waybill.Shift.ClosedAt;
+                if (waybill.Shift.OrdersCount == null)
+                {
+                    waybill.Shift.OrdersCount = await _context.Orders.CountAsync(o =>
+                        o.DriverId == driver.Id && o.CancelledAt == null &&
+                        o.CreatedAt >= waybill.Shift.OpenedAt && o.CreatedAt <= waybill.Shift.ClosedAt);
+                }
+                await _context.SaveChangesAsync();
+                return new RideResponse
+                {
+                    message = "Нет актуального путевого листа",
+                    isAllowed = false,
+                    code = RideResponseCode.NoWaybill
+                };
+            }
             var endWaybill = new DateTimeOffset( waybill.StartedAt.Add(TimeSpan.FromHours(24)));
             var now = DateTimeOffset.UtcNow;
             if (now >= endWaybill)
@@ -59,13 +77,6 @@ namespace Taxi.API.Server.Services
 
             }
 
-            if (!waybill.TechStateOk)
-                return new RideResponse
-                {
-                    message = "Не пройден техосмотр",
-                    isAllowed = false,
-                    code = RideResponseCode.NoTech
-                };
             if (!waybill.MedcheckStateOk )
                 return new RideResponse
                 {

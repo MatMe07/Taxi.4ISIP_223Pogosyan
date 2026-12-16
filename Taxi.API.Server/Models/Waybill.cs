@@ -19,8 +19,6 @@ public partial class Waybill
 
     public DateTime? ReturnTime { get; set; }
 
-    public bool TechStateOk { get; set; }
-
     public string TechComment { get; set; }
 
     public DateTime MedcheckAt { get; set; }

@@ -12,7 +12,7 @@ namespace Taxi.Core.Models.Waybill
         public int VehicleId { get; set; }
         public string VehicleGovNumber { get; set; } = "";
         public string VehicleBrandModel { get; set; } = "";
-        public bool TechStateOk { get; set; }
+        //public bool TechStateOk { get; set; }
         public string TechComment { get; set; } = "";
         public DateTime MedcheckAt { get; set; }
         public bool MedcheckResultOk { get; set; }
@@ -24,8 +24,7 @@ namespace Taxi.Core.Models.Waybill
         public int? OrdersCount { get; set; }
 
         [JsonIgnore]
-        public string StatusText => ReturnTime != null ? "Закрыт"
-            : (ShiftClosedAt != null || FuelEndLiters != null) ? "Ожидает подтверждения" : "Активен";
+        public string StatusText => ReturnTime != null ? "Закрыт" : "Активен";
 
         [JsonIgnore]
         public bool CanClose =>

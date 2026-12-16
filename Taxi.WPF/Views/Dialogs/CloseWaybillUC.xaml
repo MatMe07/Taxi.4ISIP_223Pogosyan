@@ -45,8 +45,9 @@
                          materialDesign:HintAssist.Hint="0"
                          Text="{Binding FuelEndLiters, UpdateSourceTrigger=PropertyChanged}"/>
 
-                <TextBlock Text="Путевой лист закроет менеджер после проверки топлива."
+                <TextBlock Text="После проверки данных смена и путевой лист закроются сразу."
                            Style="{DynamicResource AppTextBlockCaption}"
+                           TextWrapping="Wrap"
                            Margin="0 14 0 0"/>
             </StackPanel>
 
