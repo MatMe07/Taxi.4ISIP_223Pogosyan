@@ -43,7 +43,9 @@ function successHandler(position) {
 };
 function errorHandler(error) {
     // console.log(error.message);
-    driverAddress = new Address(55.755864, 37.617698, "KIP FIN")
+    driverAddress = new Address(55.841225, 37.488820, "Vodnik")
+    postToHost({ type: 'driverAddressCoord', address_coord: [driverAddress.lat, driverAddress.lon] });
+
 }
 
 

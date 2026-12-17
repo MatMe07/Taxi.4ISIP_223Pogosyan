@@ -87,7 +87,7 @@ namespace Taxi.API.Server.Services
         {
             var account = await _context.Users.Include(u=>u.Role).FirstOrDefaultAsync(a => a.Login == request.login);
 
-            if (!account.IsActive)
+            if (!account?.IsActive ?? false)
             {
                 return ("Ваш аккаунт удален!", null);
             }
