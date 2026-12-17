@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using Taxi.Core.Models.DB;
 using Taxi.WPF.Commands;
 using Taxi.WPF.Models;
 using Taxi.WPF.Services;
@@ -83,7 +84,16 @@ namespace Taxi.WPF.ViewModels
             }
             if ( AppSettings.Instance.userSession.User == null)
             {
-                _configurationSerivce.AddUser(await authService.GetMe());
+                var userDTO = await authService.GetMe();
+                if (userDTO is null)
+                {
+                    //AppSettings.Instance.userSession = null;
+                    ConfigurationService.RemoveSettings();
+                    MessageBox.Show("Ваш аккаунт удален!!", "Предупреждение", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return false;
+                }
+                
+                _configurationSerivce.AddUser(userDTO);
                 
             }
             
@@ -92,7 +102,11 @@ namespace Taxi.WPF.ViewModels
 
         public async Task LoadNextPageRoleId()
         {
-            if (!await CheckUserAuth()) return;
+            if (!await CheckUserAuth())
+            {
+                frameMain.Navigate(_authorizationPage);
+                return;
+            }
             switch (AppSettings.Instance.userSession.User.RoleId)
             {
                 case 1:
@@ -147,29 +161,32 @@ namespace Taxi.WPF.ViewModels
                 });
             }
         }
-        private RelayCommand _btnIconClickCommand;
+        private AsyncRelayCommand _btnIconClickCommand;
 
-        public RelayCommand BtnIconClickCommand
+        public AsyncRelayCommand BtnIconClickCommand
         {
             get
             {
-                return _btnIconClickCommand ??= new RelayCommand(obj =>
+                return _btnIconClickCommand ??= new AsyncRelayCommand(async obj =>
                 {
-                    LoadNextPageRoleId();
+                    await LoadNextPageRoleId();
                 });
             }
         }
+        AuthorizationPage _authorizationPage;
 
 
         public MainViewModel(MapPage mapPage, ConfigurationService configuration,
             ProfilePage profilePage, ManagerAutoPage managerAutoPage,
             AdministratorPage administratorPage, IAuthService authService,
+        AuthorizationPage authorizationPage,
             DriverMapPage driverMapPage
-            )
+                )
         {
             this.profilePage = profilePage;
             this.driverMapPage = driverMapPage; 
             this.mapPage = mapPage;
+            _authorizationPage = authorizationPage;
             _configurationSerivce = configuration;
             this.managerAutoPage = managerAutoPage;
             this.administratorPage = administratorPage;

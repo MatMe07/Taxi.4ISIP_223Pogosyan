@@ -43,7 +43,9 @@ namespace Taxi.API.Server.Controllers
         {
             var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (int.TryParse( userIdStr, out int userId)){
-                return Ok(await authorization.GetUserAccAsync(userId));
+                var userDTO = await authorization.GetUserAccAsync(userId);
+                if (userDTO is null) return BadRequest();
+                return Ok(userDTO);
 
             }
             return BadRequest();
@@ -127,6 +129,16 @@ namespace Taxi.API.Server.Controllers
                 var (token, UserDto) = res.Value;
             
                 _cache.Remove(loginKey);
+
+                if (UserDto is null)
+                {
+                    return Ok(new LoginResponse
+                    {
+                        IsSuccess = false,
+                        IsCaptchaRequired = false,
+                        message = token
+                    });
+                }
                 return Ok(new LoginResponse {
                     IsSuccess = true,
                     access_token = token,

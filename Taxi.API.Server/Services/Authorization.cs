@@ -52,10 +52,11 @@ namespace Taxi.API.Server.Services
             await _context.SaveChangesAsync();
 
             var clientProfile = new ClientProfile
-            {   
+            {
                 User = user,
                 Rating = 5,
-                CreatedAt = DateTime.Now
+                CreatedAt = DateTime.Now,
+                DefaultPaymentMethodId = 1
             };
 
             await _context.ClientProfiles.AddAsync(clientProfile);
@@ -86,6 +87,10 @@ namespace Taxi.API.Server.Services
         {
             var account = await _context.Users.Include(u=>u.Role).FirstOrDefaultAsync(a => a.Login == request.login);
 
+            if (!account.IsActive)
+            {
+                return ("Ваш аккаунт удален!", null);
+            }
             if (account == null ||
                 string.IsNullOrWhiteSpace(request.password))
                 return null;
@@ -144,9 +149,10 @@ namespace Taxi.API.Server.Services
         }
 
 
-        public async Task<UserDTO> GetUserAccAsync(int userId)
+        public async Task<UserDTO?> GetUserAccAsync(int userId)
         {
             var account = await _context.Users.Include(u=>u.Role).FirstOrDefaultAsync(u=>u.Id == userId);
+            if (!account.IsActive) return null;
             var userDto = new UserDTO
             {
                 Id = account.Id,

@@ -30,42 +30,44 @@
         </Grid>
 
         <Grid Grid.Row="1" Margin="0 10 0 0">
-            <ItemsControl ItemsSource="{Binding Waybills}"
+            <ScrollViewer>
+
+                <ItemsControl ItemsSource="{Binding Waybills}"
                      HorizontalContentAlignment="Stretch"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Border Style="{DynamicResource borderCarts}" Margin="0 0 0 8" Padding="12">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{DynamicResource borderCarts}" Margin="0 0 0 8" Padding="12">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
 
-                                <materialDesign:PackIcon Kind="FileDocumentOutline"
+                                    <materialDesign:PackIcon Kind="FileDocumentOutline"
                                                          Width="50" Height="50" VerticalAlignment="Center"
                                                          Foreground="{DynamicResource IconBrush}"/>
 
-                                <StackPanel Grid.Column="1" Margin="10 0">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="{Binding Number}"
+                                    <StackPanel Grid.Column="1" Margin="10 0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Number}"
                                                    Style="{DynamicResource AppTextBlockTitle}"
                                                    FontSize="15"/>
-                                        <TextBlock Text="{Binding StatusText}"
+                                            <TextBlock Text="{Binding StatusText}"
                                                    Style="{DynamicResource AppTextBlockCaption}"
                                                    VerticalAlignment="Center"
                                                    Margin="10 0 0 0"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding VehicleText}"
+                                               Style="{DynamicResource AppTextBlockCaption}"/>
+                                        <TextBlock Text="{Binding PeriodText}"
+                                               Style="{DynamicResource AppTextBlockCaption}"/>
+                                        <TextBlock Text="{Binding FuelText}"
+                                               Style="{DynamicResource AppTextBlockCaption}"/>
                                     </StackPanel>
-                                    <TextBlock Text="{Binding VehicleText}"
-                                               Style="{DynamicResource AppTextBlockCaption}"/>
-                                    <TextBlock Text="{Binding PeriodText}"
-                                               Style="{DynamicResource AppTextBlockCaption}"/>
-                                    <TextBlock Text="{Binding FuelText}"
-                                               Style="{DynamicResource AppTextBlockCaption}"/>
-                                </StackPanel>
 
-                                <Button Grid.Column="2"
+                                    <Button Grid.Column="2"
                                         Content="Закрыть смену"
                                         Style="{DynamicResource SecondaryButtonBased}"
                                         Height="32"
@@ -74,11 +76,13 @@
                                         CommandParameter="{Binding}"
                                         Command="{Binding DataContext.BtnCloseWaybill, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                         Visibility="{Binding CanClose, Converter={StaticResource boolToVisibilityConverter}}"/>
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
 
             <TextBlock Text="Путевых листов пока нет"
                        Style="{DynamicResource AppTextBlockCaption}"

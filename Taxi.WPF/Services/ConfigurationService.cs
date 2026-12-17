@@ -33,7 +33,7 @@ namespace Taxi.WPF.Services
             AppCache.Cache.TryGet(nameof(AppSettings), out AppSettings appSettings);
             if (appSettings == null) return;
             AppSettings.Instance = appSettings;
-            _tokenStore.SetToken(appSettings.userSession.access_token.AccesToken);
+            _tokenStore.SetToken(appSettings.userSession?.access_token.AccesToken);
             _userSession.SetSession(appSettings.userSession);
             ChangeThems();
         }

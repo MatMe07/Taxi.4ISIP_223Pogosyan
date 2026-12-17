@@ -36,7 +36,7 @@ namespace Taxi.WPF.ViewModels.AdminViewModels
             }
         }
 
-        private string _selectedRoleSort = "Все";
+        private string _selectedRoleSort;
         public string SelectedRoleSort
         {
             get => _selectedRoleSort;
@@ -56,7 +56,7 @@ namespace Taxi.WPF.ViewModels.AdminViewModels
         public async Task Load()
         {
             _allUsers = await _usersServices.GetAllUsersAsync();
-
+            _selectedRoleSort = "Все";
             SortRoles.Clear();
             foreach (var role in _allUsers.Select(u => u.RoleName).Where(r => !string.IsNullOrWhiteSpace(r)).Distinct())
                 SortRoles.Add(role);
