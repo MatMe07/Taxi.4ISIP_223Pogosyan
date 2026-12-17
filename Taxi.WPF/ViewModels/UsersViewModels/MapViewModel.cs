@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
 using System.Net.Http;
 using System.Text;
@@ -174,7 +175,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
                     string paymentAmountStr = root.GetProperty("paymentAmount").GetString();
                     if (int.TryParse(tariff, out int tariffId) &&
                         int.TryParse(payment, out int paymentId) &&
-                        decimal.TryParse(paymentAmountStr, out decimal paymentAmount))
+                        decimal.TryParse(paymentAmountStr, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal paymentAmount))    
                     {
                         await CreateNewOrder(tariffId, paymentId, paymentAmount);
                     }
@@ -235,7 +236,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
                 };
 
                 CallJsAsync("GoToWaitingDriver", messageData);
-                await hubConnect.AddToGroupAsync((int)orderId);
+                await hubConnect.AddToGroupAsync(orderId.Value);
             }
 
         }
@@ -416,6 +417,7 @@ namespace Taxi.WPF.ViewModels.UsersViewModels
             });
 
         }
+
     }
 
 }

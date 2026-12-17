@@ -546,9 +546,10 @@
         function errorHandler(error) {
             // console.log(error.message);
             if (addressOtkudaCoord == null)
-                addressUser = { lat: 55.755864, lon: 37.617698 }
+                addressUser = { lat: 55.848347, lon: 37.505472  }
             else
                 addressUser = { lat: addressOtkudaCoord.lat, lon: addressOtkudaCoord.lon };
+
             postToHost({ type: 'destinationOtkudaCoord', address_coord: [addressUser.lat, addressUser.lon] });
 
         }

@@ -102,18 +102,18 @@ namespace Taxi.API.Server.Services
             
             using var response = await httpClient.GetAsync(url);
 
-            if (!response.IsSuccessStatusCode)
-                throw new InvalidOperationException($"HTTP {(int)response.StatusCode}");
+            //if (!response.IsSuccessStatusCode)
+            //    throw new InvalidOperationException($"HTTP {(int)response.StatusCode}");
 
             var result = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
             JsonElement root = result.RootElement;
             Debug.WriteLine($"------------------{root}-------------------");
-
+            //if(root.)
             if (root.TryGetProperty("code", out var code) && code.ToString() == "NoRoute") return new RouteInfo { DistanceMeters = -1, Coordinates = [], DurationSeconds = 0 };
             if (!root.TryGetProperty("routes", out var route) ||
                 !route[0].TryGetProperty("geometry", out var geometry) ||
                 !geometry.TryGetProperty("coordinates", out var coordinates))
-                throw new InvalidOperationException("Маршрут не найден");
+                return new RouteInfo { DistanceMeters = -1, Coordinates = [], DurationSeconds = 0 };
             var dur = route[0].GetProperty("duration").ToString();
             if (!double.TryParse(dur, CultureInfo.InvariantCulture, out double durSec))
                 throw new InvalidOperationException("time Error");
