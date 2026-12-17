@@ -9,7 +9,7 @@
         mc:Ignorable="d"
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
         d:DataContext="{d:DesignInstance Type=local:MainViewModel}"
-        Title="Taxi App" MinWidth="830" Closed="Window_Closed"
+        Title="Погосян, Вези!" MinWidth="830" Closed="Window_Closed"
         MinHeight="630"
         d:Background="{DynamicResource AppBackgroundBrush}"
         Style="{DynamicResource {x:Type Window}}" Loaded="Window_Loaded" Closing="Window_Closing">
