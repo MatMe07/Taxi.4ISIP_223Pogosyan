@@ -533,6 +533,7 @@
         function successHandler(position) {
             if (addressOtkudaCoord == null) {
                 addressUser = { lat: position.coords.latitude, lon: position.coords.longitude };
+                addressUser = { lat: 55.755864, lon: 37.617698 };
                 postToHost({ type: 'destinationOtkudaCoord', address_coord: [position.coords.latitude, position.coords.longitude] });
 
             }
@@ -548,6 +549,8 @@
                 addressUser = { lat: 55.755864, lon: 37.617698 }
             else
                 addressUser = { lat: addressOtkudaCoord.lat, lon: addressOtkudaCoord.lon };
+            postToHost({ type: 'destinationOtkudaCoord', address_coord: [addressUser.lat, addressUser.lon] });
+
         }
 
         const geolocation = navigator.geolocation;
