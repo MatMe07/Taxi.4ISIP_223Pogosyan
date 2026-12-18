@@ -95,15 +95,22 @@
                                         <materialDesign:PackIcon Kind="Pencil" Width="18" Height="18"/>
                                     </Button.Content>
                                 </Button>
-                                <Button Height="32"
-                                        Width="32"
+                                <Button Height="32" Width="32"
                                         ToolTip="Удалить пользователя"
                                         Command="{Binding DataContext.DeleteUserCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                        CommandParameter="{Binding}"
-                                        Style="{DynamicResource MaterialDesignIconForegroundButton}">
+                                        CommandParameter="{Binding}">
                                     <Button.Content>
                                         <materialDesign:PackIcon Kind="Delete" Width="18" Height="18"/>
                                     </Button.Content>
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource MaterialDesignIconForegroundButton}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding isAdmin}" Value="True">
+                                                    <Setter Property="IsEnabled" Value="False"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
                                 </Button>
                             </StackPanel>
                         </DataTemplate>

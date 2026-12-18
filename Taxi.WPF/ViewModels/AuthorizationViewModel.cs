@@ -238,6 +238,17 @@ namespace Taxi.WPF.ViewModels
                             MessageBox.Show("Необходимо заполнить все поля");
                             return;
                         }
+                        if (!txtLastNameRegister.All(ch => char.IsLetter(ch)) ||
+                            txtMiddleRegister.Length <3 ||
+                            !txtFirstNameRegister.All(ch => char.IsLetter(ch)) ||
+                            txtFirstNameRegister.Length < 3 ||
+                            !txtMiddleRegister.All(ch => char.IsLetter(ch)) ||
+                            txtFirstNameRegister.Length < 3 
+                        )
+                        {
+                            MessageBox.Show("Каждая часть ФИО должна содержать только буквы и быть не короче 2 символов.", "Предупреждение", MessageBoxButton.OK, MessageBoxImage.Warning);
+                            return;
+                        }
 
 
                         if (!string.Equals(txtConfirmPasswordRegister, txtPasswordRegister, StringComparison.Ordinal))

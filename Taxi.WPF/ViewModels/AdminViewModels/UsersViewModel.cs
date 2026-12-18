@@ -56,12 +56,12 @@ namespace Taxi.WPF.ViewModels.AdminViewModels
         public async Task Load()
         {
             _allUsers = await _usersServices.GetAllUsersAsync();
-            _selectedRoleSort = "Все";
             SortRoles.Clear();
             foreach (var role in _allUsers.Select(u => u.RoleName).Where(r => !string.IsNullOrWhiteSpace(r)).Distinct())
                 SortRoles.Add(role);
             SortRoles.Insert(0, "Все");
 
+            SelectedRoleSort = "Все";
             SearchFilt();
         }
 

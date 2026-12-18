@@ -47,6 +47,8 @@ namespace Taxi.WPF.ViewModels.DialogsVM
             SelectedRole = Roles.FirstOrDefault(r => r.Id == NewUser.RoleId);
 
             Phone = NewUser.Phone;
+            OnPropertyChanged(nameof(IsStatusActive));
+
         }
 
         private bool CheckField()
@@ -75,6 +77,7 @@ namespace Taxi.WPF.ViewModels.DialogsVM
                 OnPropertyChanged(nameof(phone));
             }
         }
+        public bool IsStatusActive => NewUser?.RoleId != 4;
 
         private RelayCommand _cancelCommand;
         public RelayCommand CancelCommand

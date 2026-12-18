@@ -25,6 +25,8 @@ namespace Taxi.Core.Models.DB
         public DriverProfileDTO? DriverProfile { get; set; }
 
         public bool isActive { get; set; }
+        public bool isAdmin => RoleId == 4;
+
 
         public string FIO => $"{LastName} {FirstName} {MiddleName}";
     }

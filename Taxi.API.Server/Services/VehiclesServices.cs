@@ -26,7 +26,7 @@ namespace Taxi.API.Server.Services
                 DocTypes = v.VehicleDocuments.Where(v => v.IsActive).Select(d => d.DocType)
             }))
             {
-                var dop = v.DocTypes.Union(docsType).FirstOrDefault();
+                var dop = docsType.Union(v.DocTypes).ToList();
                 var TO = v.Maintenances.FirstOrDefault();
                 //string dopusk = "";
                 //if (!v.IsActive) dopusk = "Архив";
@@ -51,9 +51,9 @@ namespace Taxi.API.Server.Services
                     ClassName = v.Class,
                     IsActive = v.IsActive,
                     HasActiveMaintenance = TO?.IsDone ?? false,
-                    HasOsago = (dop?.Id ?? -1) == 3,
-                    HasTechCheck = (dop?.Id ?? -1) == 4,
-                    HasPermit = (dop?.Id ?? -1) == 5
+                    HasOsago = v.DocTypes.Any(d=>d.Id == 3),
+                    HasTechCheck = v.DocTypes.Any(d => d.Id == 4),
+                    HasPermit = v.DocTypes.Any(d => d.Id == 5)
 
                 });
             }
@@ -86,6 +86,7 @@ namespace Taxi.API.Server.Services
                 Brand = veh.Brand,
                 ClassId = veh.ClassId,
                 Year = veh.Year,
+                
                 IsActive = veh.IsActive,
             });
             await _context.SaveChangesAsync();

@@ -81,7 +81,7 @@
 
                     <TextBlock Text="Телефон *" Style="{DynamicResource AppFieldLabel}"/>
                     <xctk:MaskedTextBox Style="{StaticResource TextBoxPhone}"
-                             Margin="0 0 0 5"
+                             Margin="0 0 0 5" IsEnabled="False"
                              Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}"
                              materialDesign:HintAssist.Hint="{Binding NewUser.Phone}"/>
 
@@ -125,8 +125,19 @@
                     </Grid>
 
                     <TextBlock Text="Статус в системе" Style="{DynamicResource AppFieldLabel}" Margin="0 12 0 2"/>
-                    <CheckBox Content="Активен" Style="{DynamicResource checkBoxActive}"
-                              IsChecked="{Binding NewUser.isActive}"/>
+                    <CheckBox Content="Активен"
+                              IsChecked="{Binding NewUser.isActive}">
+                        <CheckBox.Style>
+                            <Style TargetType="CheckBox" BasedOn="{StaticResource checkBoxActive}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsStatusActive}" Value="False">
+                                        <Setter Property="IsEnabled" Value="False"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </CheckBox.Style>
+
+                    </CheckBox>
 
                 </StackPanel>
             </ScrollViewer>

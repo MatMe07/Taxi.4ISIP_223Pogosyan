@@ -126,7 +126,7 @@ namespace Taxi.WPF.ViewModels.DialogsVM
 
         public bool ShowPlannedDate => IsAddMode ? IsPlanned : (Model.IsPlanned && SelectedStatus?.Id == 3);
         public bool ShowStartedAt => IsAddMode ? !IsPlanned : (!Model.IsPlanned || SelectedStatus?.Id == 1 || SelectedStatus?.Id == 2 || Model.StartedAt != null);
-        public bool ShowFinishedAt => IsEditMode;
+        public bool ShowFinishedAt => IsEditMode && SelectedStatus?.Id == 2;
 
         public DateTime? PlannedDateDt
         {
@@ -228,7 +228,11 @@ namespace Taxi.WPF.ViewModels.DialogsVM
             var statuses = await _maintenanceService.GetStatusesAsync();
             Statuses.Clear();
             foreach (var s in statuses)
+            {
+                if ((!selected?.IsPlanned ?? false) && s.Id == 3) continue;
                 Statuses.Add(s);
+
+            }
 
             if (Statuses.Count == 0)
             {

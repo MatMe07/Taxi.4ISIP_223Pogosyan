@@ -22,14 +22,16 @@ namespace Taxi.WPF.Services
 
         public async Task<List<VehicleDTO>> GetAllVehiclesAsync()
         {
-            HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, "api/vehicle/getAllVehicles");
+            //HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, "api/vehicle/getAllVehicles");
 
             //request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", AppSettings.Instance.LoginResponse.access_token);
-            var response = await _httpClient.SendAsync(request);
+            var response = await _httpClient.GetAsync("api/vehicle/getAllVehicles");
             //Debug.WriteLine(response.Content.ReadFromJsonAsync<VehicleDTO>());
-            string rawJson = await response.Content.ReadAsStringAsync();
-            Debug.WriteLine(rawJson);
-            var result = JsonSerializer.Deserialize<List<VehicleDTO>>(rawJson);
+
+            //string rawJson = await response.Content.ReadAsStringAsync();
+            //Debug.WriteLine(rawJson);
+            //var result = JsonSerializer.Deserialize<List<VehicleDTO>>(rawJson);
+            var result = await response.Content.ReadFromJsonAsync<List<VehicleDTO>>();  
             return result ?? [];
         }
 

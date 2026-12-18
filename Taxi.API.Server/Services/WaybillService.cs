@@ -145,8 +145,8 @@ namespace Taxi.API.Server.Services
                 return new WaybillResponse { Message = "Автомобиль находится на ТО", Code = "NoTech" };
             if (!verifiedDocTypeIds.Contains(3))
                 return new WaybillResponse { Message = "Нет действующего ОСАГО", Code = "NoTech" };
-            //if (!verifiedDocTypeIds.Contains(4))
-            //    return new WaybillResponse { Message = "Нет действующей диагностической карты", Code = "NoTech" };
+            if (!verifiedDocTypeIds.Contains(4))
+                return new WaybillResponse { Message = "Нет действующей диагностической карты", Code = "NoTech" };
             if (!verifiedDocTypeIds.Contains(5))
                 return new WaybillResponse { Message = "Нет действующего разрешения на такси", Code = "NoTech" };
 

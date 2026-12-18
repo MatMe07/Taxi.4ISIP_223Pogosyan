@@ -41,7 +41,7 @@ namespace Taxi.API.Server.Services
             if (status == null)
                 return Fail("Некорректный статус");
 
-            var entity = new Taxi.API.Server.Models.Maintenance
+            var entity = new Maintenance
             {
                 VehicleId = dto.VehicleId,
                 IsPlanned = dto.IsPlanned,
@@ -70,8 +70,6 @@ namespace Taxi.API.Server.Services
 
             if (entity.ManagerId != userId)
                 return Fail("Редактировать может только менеджер, создавший запись");
-
-            // Автомобиль и тип работы при редактировании не меняются
             dto.VehicleId = entity.VehicleId;
             dto.IsPlanned = entity.IsPlanned;
             dto.ManagerId = entity.ManagerId;
@@ -83,7 +81,6 @@ namespace Taxi.API.Server.Services
             if (status == null)
                 return Fail("Некорректный статус");
 
-            // Автомобиль и тип работы при редактировании не меняются
             entity.PlannedDate = dto.PlannedDate;
             entity.StartedAt = dto.StartedAt;
             entity.FinishedAt = dto.FinishedAt;
@@ -148,24 +145,24 @@ namespace Taxi.API.Server.Services
             return await _context.MaintenaceStatuses.FirstOrDefaultAsync(s => s.Name == defaultName);
         }
 
-        private static void ApplyStatusRules(Taxi.API.Server.Models.Maintenance entity, int statusId)
+        private static void ApplyStatusRules(Maintenance entity, int statusId)
         {
             var today = DateOnly.FromDateTime(DateTime.Today);
             switch (statusId)
             {
-                case 1: // В процессе
+                case 1:
                     entity.StartedAt ??= today;
                     entity.FinishedAt = null;
                     entity.IsDone = false;
                     if (!entity.IsPlanned)
                         entity.PlannedDate ??= entity.StartedAt;
                     break;
-                case 2: // Выполнено
+                case 2:
                     entity.StartedAt ??= entity.PlannedDate ?? today;
                     entity.FinishedAt ??= today;
                     entity.IsDone = true;
                     break;
-                case 3: // Запланировано
+                case 3:
                     entity.FinishedAt = null;
                     entity.IsDone = false;
                     break;
